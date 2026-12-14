@@ -1,0 +1,10 @@
+<section class="aurora-journal"><p class="lead">从九月进油专，到写下第一篇算法笔记。</p>
+  <div class="panel events">
+    <% for (const [when, what, slug] of milestones) { %>
+      <a href="/post/<%= slug %>/">
+        <h3><%= what %> ↗</h3>
+        <time datetime="<%= when.replaceAll('.', '-') %>"><%= when %></time>
+      </a>
+    <% } %>
+  </div>
+</section>

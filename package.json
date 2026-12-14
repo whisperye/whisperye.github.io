@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "build": "hexo generate",
+    "build:preview": "hexo generate --config _config.yml,_config.preview.yml",
+    "preview": "hexo server --static --ip 127.0.0.1 --port 4218 --config _config.yml,_config.preview.yml",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server"

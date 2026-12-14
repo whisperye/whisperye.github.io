@@ -1,0 +1,17 @@
+<% const counts = new Map();
+for(const p of posts) counts.set(p.day, (counts.get(p.day)||0)+1);
+const today = new Date(Date.now()+8*3600000);
+const last = today.getTime() + (7-(today.getUTCDay()||7))*86400000;
+const days = Array.from({length: 140}, (_,i)=>new Date(last-(139-i)*86400000).toISOString().slice(0,10));
+%>
+<section class="aurora-journal">
+<div class="panel calendar"><h3>更新足迹</h3>
+  <small>近 20 周 · 共 <%= days.filter(d=>counts.has(d)).length %> 天发布文章</small>
+  <div class="heat"><% for(const day of days) {const n=counts.get(day)||0; %>
+    <% if(n) { %><button class="l<%=Math.min(n,3)%>" data-day="<%=day%>" title="<%=day%> · <%=n%> 篇" aria-label="<%=day%> · <%=n%> 篇"></button><% } else { %><i title="<%=day%>"></i><% } %>
+  <% } %></div>
+  <small>点击有颜色的格子查看当天的文章</small>
+  <% for (const p of posts) { %><div hidden data-published="<%=p.day%>"><a href="<%=p.href%>"><%=p.day%>　<%=p.title%></a></div><% } %>
+  <a href="/archives/">浏览全部更新 →</a>
+</div>
+</section>

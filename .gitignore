@@ -1,5 +1,6 @@
 /node_modules/
 /public/
+/public-preview/
 /db.json
 /.deploy_git/
 /_config.pages.yml

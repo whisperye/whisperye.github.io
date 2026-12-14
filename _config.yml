@@ -12,6 +12,8 @@ subtitle_quotes:
 description: 记录学习过程与心得
 author: Whisper
 language: zh
+timezone: Asia/Shanghai
+aurora_journal: true
 SEOTitle: Whisper的博客
 
 # URL
