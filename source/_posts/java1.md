@@ -1,5 +1,6 @@
 ---
 title: java入门(新概念1)
+cover: '/img/7123F21C6D88AFC26A662A63D69FDCF5.jpg'
 date: 2026-12-13 14:31:15
 tags:
   - 学习
