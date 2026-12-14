@@ -1,6 +1,6 @@
 ---
 title: Java入门(代码规范)																																
-cover: E7B788F0BE535433CA76F1DB57623FFA.gif
+cover: '/img/E7B788F0BE535433CA76F1DB57623FFA.gif'
 date: 2026-12-12 12:56:55
 tags:
   - 学习
