@@ -1,5 +1,5 @@
 ---
-title: DFS
+title: 图与搜索｜深度优先搜索 DFS
 cover: '/img/1003347EDE21710EAD9728571AB97826.jpg'
 date: 2026-12-09 15:42:00
 tags:

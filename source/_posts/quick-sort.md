@@ -1,5 +1,5 @@
 ---
-title: 快速排序
+title: 排序算法｜快速排序与动画演示
 cover: '/img/D14FD0770421940603B9334A99EF0DFF.jpg'
 date: 2026-11-28 13:08:30
 tags:

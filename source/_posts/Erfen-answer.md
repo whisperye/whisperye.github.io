@@ -1,5 +1,5 @@
 ---
-title: 二分答案
+title: 二分查找｜二分答案的思想与应用
 cover: '/img/6668D6F70B0A4D02B91E3F907D39612D.jpg'
 date: 2026-11-28 23:26:40
 tags:

@@ -1,5 +1,5 @@
 ---
-title: Java入门(代码规范)																																
+title: Java 入门 01｜基础语法与数据类型
 cover: '/img/E7B788F0BE535433CA76F1DB57623FFA.gif'
 date: 2026-12-12 12:56:55
 tags:

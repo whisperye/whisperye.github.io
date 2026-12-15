@@ -1,5 +1,5 @@
 ---
-title: 图论
+title: 图与搜索｜邻接矩阵与邻接表
 date: 2026-12-08 21:56:39
 cover: '/img/76F82FACD4236E23C4CEFB4B8F4C9FB7.gif'
 tags:

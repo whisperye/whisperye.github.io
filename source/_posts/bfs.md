@@ -1,5 +1,5 @@
 ---
-title: BFS
+title: 图与搜索｜广度优先搜索 BFS
 cover: '/img/20A2A4A3A7329F8D60159760EF07CEBE.jpg'
 date: 2026-12-09 16:22:21
 tags:

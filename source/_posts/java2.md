@@ -1,5 +1,5 @@
 ---
-title: java入门(新概念2)
+title: Java 入门 03｜this、构造方法与 static
 cover: '/img/AD1DB3829573BBB3B20147EFAA980F68.gif'
 date: 2026-12-14 21:56:21
 tags:
