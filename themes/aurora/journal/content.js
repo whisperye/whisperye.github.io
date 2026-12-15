@@ -1,5 +1,5 @@
 exports.series = {
-  'Java 入门': ['java0', 'java1'],
+  'Java 入门': ['java0', 'java1', 'java2'],
   '图与搜索': ['TU', 'dfs', 'bfs'],
   '排序算法': ['quick-sort', 'merge-sort']
 };
