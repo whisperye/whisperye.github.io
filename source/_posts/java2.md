@@ -128,7 +128,7 @@ public class Person
 	}
 ```
 
-# 静态
+# 静态（static）
 
 当一个变量或者方法被`static`声明的时候, 他就是一个静态变量或者静态方法, 那么此时这个变量或方法会被这一类的所有对象共同使用.
 
@@ -181,7 +181,7 @@ public class Main
     public static void main(String[] args)
     {
         Person.info = "test";
-        Person.test()
+        Person.test();
     }
 }
 
@@ -207,9 +207,21 @@ test
 在一个代码块前加上static也可以让他变成一个静态代码块, 我们通常用他来对静态变量进行赋值
 
 ```java
-static String info;
-
-static {
-	info = "静态";
+//Main
+public class Main
+{
+    System.out.println(Person.info);
 }
-```
+
+// Person类
+public class Person
+{
+    static String info;
+
+    static {
+        info = "静态";
+    }
+}
+
+//控制台输出
+静态
