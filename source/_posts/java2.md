@@ -1,6 +1,7 @@
 ---
 title: Java 入门 03｜this、构造方法与 static
 cover: '/img/AD1DB3829573BBB3B20147EFAA980F68.gif'
+cover_view: { fit: cover, x: 50, y: 5, zoom: 100 }
 date: 2026-12-14 21:56:21
 tags:
   - 学习
