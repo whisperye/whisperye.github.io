@@ -125,6 +125,15 @@ String e = a + b + 5 + 1.5; //e = "hello world51.5";
 
 比如`str1.equals(str2)`(str1和str2都是两个字符串型变量)
 
+equals()是什么呢？就是Objects类里自带的一个方法， 后面会讲， 可以先记住
+
+```java
+public static boolean equals(Object a, Object b)
+{
+	 return (a == b) || (a != null && a.equal(b));
+}
+```
+
 ## bool
 
 c或c++里声明是`bool`,并且值为数字0或false就是假， 值为非0数字或true就是真
