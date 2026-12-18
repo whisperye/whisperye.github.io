@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 抽象类 · 代码运行卡片</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-code: #0d1117;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --purple: #a371f7;
+    --pink: #f778ba;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 960px; }
+
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .intro h1 .grad {
+    background: linear-gradient(90deg, #58a6ff, #a371f7, #f778ba);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .intro p { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 12px;
+    display: flex;
+  }
+
+  /* ============ 左栏：代码 ============ */
+  .code-col {
+    flex: 1 1 52%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .code-head .lang { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+  .code-head .fold {
+    font-size: 12px; color: var(--text-dim); cursor: pointer;
+    background: none; border: none; font-family: inherit; padding: 2px 6px; border-radius: 4px;
+  }
+  .code-head .fold:hover { color: var(--accent); }
+  .code-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    background: var(--bg-code); padding: 12px 0; overflow-x: auto;
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 300px;
+  }
+  .code-line { display: flex; padding: 0 16px; min-height: 21px; }
+  .code-line .ln {
+    width: 30px; flex: 0 0 30px; text-align: right;
+    padding-right: 12px; color: #484f58; user-select: none;
+  }
+  .code-line .cd { white-space: pre; color: #c9d1d9; }
+  .code-line.active { background: rgba(88,166,255,.10); }
+  .code-line.active .ln { color: var(--accent); }
+
+  .tok-kw { color: #ff7b72; }
+  .tok-type { color: #ffa657; }
+  .tok-str { color: #a5d6ff; }
+  .tok-cmt { color: #8b949e; font-style: italic; }
+  .tok-num { color: #79c0ff; }
+  .tok-punc { color: #8b949e; }
+
+  /* ============ 右栏：控制 + 阶段 + 输出 ============ */
+  .run-col {
+    flex: 1 1 48%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elev);
+  }
+  .ctrl-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; flex: 0 0 auto;
+  }
+  .btn {
+    border: none; cursor: pointer; font-size: 13px; font-weight: 600;
+    font-family: inherit; padding: 7px 14px; border-radius: 7px;
+    transition: filter .15s, transform .05s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-run { background: linear-gradient(90deg, #58a6ff, #a371f7); color: #fff; }
+  .btn-run:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #8b949e; }
+  .speed-box { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .speed-box label { font-size: 11px; color: var(--text-dim); }
+  input[type=range] {
+    -webkit-appearance: none; width: 70px; height: 4px;
+    border-radius: 2px; background: #30363d; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px;
+    border-radius: 50%; background: #a371f7; cursor: pointer;
+  }
+  .speed-val { font-size: 11px; color: var(--text-dim); min-width: 22px; }
+
+  .step-indicator {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .step-indicator span { font-size: 11px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; }
+  .step-track { flex: 1; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
+  .step-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #58a6ff, #a371f7); border-radius: 2px; transition: width .2s; }
+
+  .stages { display: flex; gap: 5px; padding: 9px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex: 0 0 auto; }
+  .stage {
+    font-size: 11px; padding: 3px 9px; border-radius: 12px;
+    color: var(--text-dim); background: #21262d; border: 1px solid var(--border); white-space: nowrap;
+    transition: all .25s;
+  }
+  .stage.current { color: #fff; background: rgba(88,166,255,.15); border-color: #58a6ff; }
+  .stage.done { color: var(--green); border-color: rgba(63,185,80,.4); }
+
+  .out-head {
+    padding: 9px 14px; font-size: 12px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  }
+  .out-head .dot { width: 8px; height: 8px; border-radius: 50%; background: #30363d; transition: all .2s; }
+  .out-head .dot.running { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .out-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+    padding: 2px 14px 14px; background: var(--bg);
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 200px;
+    scroll-behavior: smooth;
+  }
+  .out-line { white-space: pre-wrap; word-break: break-all; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+  .out-line.show { opacity: 1; transform: none; }
+  .out-line.stdout { color: #c9d1d9; }
+  .out-line.sys { color: var(--text-dim); }
+  .out-line.info { color: var(--accent); }
+  .out-line.stderr { color: var(--red); }
+  .cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--green); vertical-align: middle;
+    animation: blink 1s steps(1) infinite;
+  }
+  .cursor.off { opacity: 0; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hint {
+    margin-top: 12px; font-size: 12.5px; color: #d29922;
+    background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.3);
+    border-radius: 8px; padding: 10px 14px; line-height: 1.6;
+  }
+  .hint code { font-family: var(--mono); background: rgba(210,153,34,.15); padding: 1px 5px; border-radius: 4px; }
+
+  /* 窄屏：两栏变上下堆叠 */
+  @media (max-width: 720px) {
+    .card { flex-direction: column; }
+    .code-col { border-right: none; border-bottom: 1px solid var(--border); }
+    .code-body { min-height: 0; max-height: 320px; }
+    .out-body { min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <h1><span class="grad">抽象类</span> · 运行演示</h1>
+    <p>点「运行」，逐步演示这段代码从编译、加载、创建对象到调用方法的完整过程。</p>
+  </div>
+
+  <div class="card">
+
+    <!-- 左栏：代码 -->
+    <div class="code-col">
+      <div class="code-head">
+        <span class="lang">Java</span>
+        <button class="fold" id="foldBtn">折叠</button>
+      </div>
+      <div class="code-body" id="codeBody">
+        <div class="code-line" data-ln="1"><span class="ln">1</span><span class="cd"><span class="tok-cmt">// Person —— 抽象父类</span></span></div>
+        <div class="code-line" data-ln="2"><span class="ln">2</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">abstract</span> <span class="tok-kw">class</span> <span class="tok-type">Person</span> {</span></div>
+        <div class="code-line" data-ln="3"><span class="ln">3</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-type">String</span> name;</span></div>
+        <div class="code-line" data-ln="4"><span class="ln">4</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-type">int</span> age;</span></div>
+        <div class="code-line" data-ln="5"><span class="ln">5</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-type">String</span> gender;</span></div>
+        <div class="code-line" data-ln="6"><span class="ln">6</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">abstract</span> <span class="tok-kw">void</span> hello(); <span class="tok-cmt">// 抽象方法：只声明，无方法体</span></span></div>
+        <div class="code-line" data-ln="7"><span class="ln">7</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">void</span> test() { System.out.println(<span class="tok-str">"test"</span>); }</span></div>
+        <div class="code-line" data-ln="8"><span class="ln">8</span><span class="cd">}</span></div>
+        <div class="code-line" data-ln="9"><span class="ln">9</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="10"><span class="ln">10</span><span class="cd"><span class="tok-cmt">// Student —— 子类，必须实现抽象方法 hello()</span></span></div>
+        <div class="code-line" data-ln="11"><span class="ln">11</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Student</span> <span class="tok-kw">extends</span> <span class="tok-type">Person</span> {</span></div>
+        <div class="code-line" data-ln="12"><span class="ln">12</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">void</span> hello() {</span></div>
+        <div class="code-line" data-ln="13"><span class="ln">13</span><span class="cd">        System.out.println(<span class="tok-str">"老师好，我叫"</span> + name + age + <span class="tok-str">"岁了"</span>);</span></div>
+        <div class="code-line" data-ln="14"><span class="ln">14</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="15"><span class="ln">15</span><span class="cd">}</span></div>
+        <div class="code-line" data-ln="16"><span class="ln">16</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="17"><span class="ln">17</span><span class="cd"><span class="tok-cmt">// 运行入口（本板块补充）</span></span></div>
+        <div class="code-line" data-ln="18"><span class="ln">18</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Main</span> {</span></div>
+        <div class="code-line" data-ln="19"><span class="ln">19</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> main(String[] args) {</span></div>
+        <div class="code-line" data-ln="20"><span class="ln">20</span><span class="cd">        Student s = <span class="tok-kw">new</span> Student();</span></div>
+        <div class="code-line" data-ln="21"><span class="ln">21</span><span class="cd">        s.name = <span class="tok-str">"小明"</span>;</span></div>
+        <div class="code-line" data-ln="22"><span class="ln">22</span><span class="cd">        s.age = 20;</span></div>
+        <div class="code-line" data-ln="23"><span class="ln">23</span><span class="cd">        s.hello();</span></div>
+        <div class="code-line" data-ln="24"><span class="ln">24</span><span class="cd">        s.test();</span></div>
+        <div class="code-line" data-ln="25"><span class="ln">25</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="26"><span class="ln">26</span><span class="cd">}</span></div>
+      </div>
+    </div>
+
+    <!-- 右栏：控制 + 阶段 + 输出 -->
+    <div class="run-col">
+      <div class="ctrl-bar">
+        <button class="btn btn-run" id="btnRun">▶ 运行</button>
+        <button class="btn btn-ghost" id="btnPrev">◀ 上一步</button>
+        <button class="btn btn-ghost" id="btnNext">下一步 ▶</button>
+        <button class="btn btn-ghost" id="btnReset">↺ 重置</button>
+        <div class="speed-box">
+          <label>速度</label>
+          <input type="range" id="speed" min="1" max="5" value="3">
+          <span class="speed-val" id="speedVal">中</span>
+        </div>
+      </div>
+      <div class="step-indicator">
+        <span id="stepCount">第 0 / 16 步</span>
+        <div class="step-track"><div class="step-fill" id="stepFill"></div></div>
+      </div>
+
+      <div class="stages" id="stages">
+        <span class="stage" data-stage="0">① 编译</span>
+        <span class="stage" data-stage="1">② 加载类</span>
+        <span class="stage" data-stage="2">③ 创建对象</span>
+        <span class="stage" data-stage="3">④ 调用 hello()</span>
+        <span class="stage" data-stage="4">⑤ 调用 test()</span>
+      </div>
+
+      <div class="out-head"><span class="dot" id="outDot"></span> 输出</div>
+      <div class="out-body" id="outBody"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const SPEED_MS = [900, 650, 450, 300, 170];
+
+  const steps = [
+    { line: null, stage: 0,  out: { type: "sys",    text: "$ javac Person.java Student.java Main.java" } },
+    { line: 2,    stage: 0,  out: null },
+    { line: 6,    stage: 0,  out: null },
+    { line: 11,   stage: 0,  out: null },
+    { line: 12,   stage: 0,  out: { type: "info",   text: "编译成功 ✓（生成 Person.class / Student.class / Main.class）" } },
+    { line: null, stage: 1,  out: { type: "sys",    text: "$ java Main" } },
+    { line: 18,   stage: 1,  out: null },
+    { line: 19,   stage: 1,  out: { type: "info",   text: "main() 开始执行" } },
+    { line: 20,   stage: 2,  out: { type: "info",   text: "new Student() → 创建 Student 对象 s（继承 Person 的 name/age/gender）" } },
+    { line: 21,   stage: 2,  out: { type: "info",   text: "s.name = \"小明\"" } },
+    { line: 22,   stage: 2,  out: { type: "info",   text: "s.age = 20" } },
+    { line: 23,   stage: 3,  out: null },
+    { line: 13,   stage: 3,  out: { type: "stdout", text: "老师好，我叫小明20岁了" } },
+    { line: 24,   stage: 4,  out: null },
+    { line: 7,    stage: 4,  out: { type: "stdout", text: "test" } },
+    { line: null, stage: 4,  out: { type: "sys",    text: "程序结束 ✓" } },
+  ];
+
+  const speedInput = document.getElementById("speed");
+  const speedVal = document.getElementById("speedVal");
+  const btnRun = document.getElementById("btnRun");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnReset = document.getElementById("btnReset");
+  const foldBtn = document.getElementById("foldBtn");
+  const codeBody = document.getElementById("codeBody");
+  const outBody = document.getElementById("outBody");
+  const outDot = document.getElementById("outDot");
+  const codeLines = Array.from(document.querySelectorAll(".code-line"));
+  const stageEls = Array.from(document.querySelectorAll(".stage"));
+  const stepCount = document.getElementById("stepCount");
+  const stepFill = document.getElementById("stepFill");
+
+  const SPEED_LABELS = ["最慢", "慢", "中", "快", "最快"];
+
+  let idx = 0, timer = null, running = false;
+
+  function speedMs() { return SPEED_MS[parseInt(speedInput.value, 10) - 1]; }
+  function updateSpeedLabel() { speedVal.textContent = SPEED_LABELS[parseInt(speedInput.value, 10) - 1]; }
+
+  function highlightLine(ln) {
+    codeLines.forEach(function (l) { l.classList.remove("active"); });
+    if (ln == null) return;
+    const target = codeLines.find(function (l) { return l.dataset.ln === String(ln); });
+    if (target) { target.classList.add("active"); target.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+
+  function setStage(activeIdx) {
+    stageEls.forEach(function (el) {
+      const s = parseInt(el.dataset.stage, 10);
+      el.classList.remove("current", "done");
+      if (s < activeIdx) el.classList.add("done");
+      else if (s === activeIdx) el.classList.add("current");
+    });
+  }
+
+  function addOutput(type, text) {
+    const div = document.createElement("div");
+    div.className = "out-line " + type;
+    div.textContent = text;
+    outBody.appendChild(div);
+    requestAnimationFrame(function () { div.classList.add("show"); });
+    outBody.scrollTop = outBody.scrollHeight;
+  }
+
+  function clearOutput() {
+    outBody.innerHTML = "";
+    const div = document.createElement("div");
+    div.className = "out-line sys";
+    div.innerHTML = '<span class="cursor off" id="cursorEl"></span>';
+    outBody.appendChild(div);
+    requestAnimationFrame(function () { div.classList.add("show"); });
+  }
+
+  // ---- 核心：应用第 n 步（0 <= n <= steps.length），完全重建状态 ----
+  function applyStep(n) {
+    if (n < 0) n = 0;
+    if (n > steps.length) n = steps.length;
+    idx = n;
+
+    // 清空输出，重放 0..n-1 步
+    outBody.innerHTML = "";
+    let lastLine = null;
+    for (let i = 0; i < n; i++) {
+      const s = steps[i];
+      if (s.out) {
+        const div = document.createElement("div");
+        div.className = "out-line " + s.out.type + " show";
+        div.textContent = s.out.text;
+        outBody.appendChild(div);
+        lastLine = div;
+      }
+    }
+    // 光标
+    const curDiv = document.createElement("div");
+    curDiv.className = "out-line sys";
+    curDiv.innerHTML = '<span class="cursor' + (n >= steps.length ? ' off' : '') + '" id="cursorEl"></span>';
+    outBody.appendChild(curDiv);
+    outBody.scrollTop = outBody.scrollHeight;
+
+    // 高亮行 = 最后一步非 null 的行
+    let hl = null;
+    for (let i = n - 1; i >= 0; i--) {
+      if (steps[i].line != null) { hl = steps[i].line; break; }
+    }
+    highlightLine(hl);
+
+    // 阶段 = 最后一步的 stage（n==0 时 -1）
+    let st = -1;
+    for (let i = n - 1; i >= 0; i--) { st = steps[i].stage; break; }
+    if (n >= steps.length) st = stageEls.length; // 全部 done
+    setStage(st);
+
+    // 按钮状态
+    if (n <= 0) {
+      btnRun.innerHTML = "▶ 运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    } else if (n >= steps.length) {
+      btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    }
+
+    // 步骤计数 + 进度条
+    stepCount.textContent = "第 " + n + " / " + steps.length + " 步";
+    stepFill.style.width = (n / steps.length * 100) + "%";
+  }
+
+  function resetAll() {
+    stop();
+    applyStep(0);
+  }
+
+  function stop() { if (timer) { clearTimeout(timer); timer = null; } running = false; outDot.classList.remove("running"); }
+
+  function stepForward() {
+    stop();
+    if (idx >= steps.length) return;
+    applyStep(idx + 1);
+  }
+
+  function stepBack() {
+    stop();
+    if (idx <= 0) return;
+    applyStep(idx - 1);
+  }
+
+  function run() {
+    if (running) return;
+    if (idx >= steps.length) { resetAll(); }
+    running = true;
+    outDot.classList.add("running");
+    btnRun.innerHTML = "⏸ 运行中…"; btnRun.disabled = true;
+    timer = setTimeout(function () {
+      if (idx >= steps.length) { finish(); return; }
+      applyStep(idx + 1);
+      timer = setTimeout(arguments.callee, speedMs());
+    }, speedMs());
+  }
+
+  function finish() {
+    stop();
+    applyStep(steps.length);
+    btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+  }
+
+  btnRun.addEventListener("click", function () {
+    if (running) { stop(); btnRun.innerHTML = idx >= steps.length ? "↻ 重新运行" : "▶ 继续"; btnRun.disabled = false; return; }
+    run();
+  });
+  btnNext.addEventListener("click", stepForward);
+  btnPrev.addEventListener("click", stepBack);
+  btnReset.addEventListener("click", resetAll);
+  speedInput.addEventListener("input", function () {
+    updateSpeedLabel();
+    if (running) {
+      stop();
+      running = true; outDot.classList.add("running");
+      timer = setTimeout(function () {
+        if (idx >= steps.length) { finish(); return; }
+        applyStep(idx + 1);
+        timer = setTimeout(arguments.callee, speedMs());
+      }, speedMs());
+    }
+  });
+  foldBtn.addEventListener("click", function () {
+    const collapsed = codeBody.classList.toggle("collapsed");
+    foldBtn.textContent = collapsed ? "展开" : "折叠";
+  });
+
+  // 键盘快捷键
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); stepForward(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+    else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); btnRun.click(); }
+  });
+
+  updateSpeedLabel();
+  resetAll();
+})();
+</script>
+</body>
+</html>

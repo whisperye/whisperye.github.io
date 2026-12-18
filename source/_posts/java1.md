@@ -45,40 +45,7 @@ public class Main
 
 >   就是函数，一般在类里写后在Main主函数里进行调用
 
-```java
-//Main
-public class Main
-{
-    public static void main(String[] args)
-    {
-        Person p = new Person();
-        p.name = "张三";
-        p.age = 18;
-        p.gender = "F";
-        p.hello();//结构体调用， 但是调用的是方法（也就是函数）
-        System.out.println(p.sum(5 , 10));
-    }
-}
+ 
 
-//Person类
-public class Person
-{
-    String name;
-    int age;
-    String gender;
+<iframe src="/demos/java-method-card.html" title="Java 方法演示" width="100%" height="1080" style="border: 0;"></iframe>
 
-    void hello()
-    {
-        System.out.println("姓名：" + name + " 年龄：" + age + " 性别："+ gender);
-    }
-    
-    int sum(int a, int b)
-    {
-        return a + b;
-    }
-}
-
-//控制台输出
-姓名：张三 年龄：18 性别：F
-15
-```
