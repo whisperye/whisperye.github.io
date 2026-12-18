@@ -1,5 +1,7 @@
 ---
 title: Java 入门 07｜抽象类，接口和其他常用类型
+cover: '/img/11B72C94505A7E60135CC8F9FD645CF3.jpg'
+cover_view: { fit: cover, x: 50, y: 72, zoom: 100 }
 date: 2026-12-18 18:37:06
 tags:
   - 学习
@@ -16,7 +18,7 @@ tags:
 
 
 
-<iframe src="/demos/java-abstract-class-card.html" title="Java 抽象类演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-abstract-class-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
 
 
 
@@ -36,7 +38,7 @@ tags:
 
 
 
-<iframe src="/demos/java-interface-card.html" title="Java 抽象类演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-interface-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
 
 
 
@@ -163,7 +165,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-enum-card.html" title="Java 抽象类演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-enum-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
 
 
 
@@ -175,7 +177,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-enum-constructor-card.html" title="Java 抽象类演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-enum-constructor-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
 
 
 
@@ -187,7 +189,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-record-card.html" title="Java 抽象类演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-record-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
 
 
 
