@@ -47,5 +47,5 @@ public class Main
 
  
 
-<iframe src="/demos/java-method-card.html" title="Java 方法演示" width="100%" height="1080" style="border: 0;"></iframe>
+<iframe src="/demos/java-method-card.html" title="Java 方法演示" width="100%" height="697" style="border: 0;"></iframe>
 

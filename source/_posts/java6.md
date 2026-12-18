@@ -18,7 +18,7 @@ tags:
 
 
 
-<iframe src="/demos/java-abstract-class-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
+<iframe src="/demos/java-abstract-class-card.html" title="Java 抽象类演示" width="100%" height="739" style="border: 0;"></iframe>
 
 
 
@@ -38,7 +38,7 @@ tags:
 
 
 
-<iframe src="/demos/java-interface-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
+<iframe src="/demos/java-interface-card.html" title="Java 抽象类演示" width="100%" height="789" style="border: 0;"></iframe>
 
 
 
@@ -165,7 +165,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-enum-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
+<iframe src="/demos/java-enum-card.html" title="Java 抽象类演示" width="100%" height="697" style="border: 0;"></iframe>
 
 
 
@@ -177,7 +177,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-enum-constructor-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
+<iframe src="/demos/java-enum-constructor-card.html" title="Java 抽象类演示" width="100%" height="558" style="border: 0;"></iframe>
 
 
 
@@ -189,7 +189,7 @@ public interface A extends B, C, D
 
 
 
-<iframe src="/demos/java-record-card.html" title="Java 抽象类演示" width="100%" height="900" style="border: 0;"></iframe>
+<iframe src="/demos/java-record-card.html" title="Java 抽象类演示" width="100%" height="509" style="border: 0;"></iframe>
 
 
 
