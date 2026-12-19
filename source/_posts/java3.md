@@ -1,8 +1,8 @@
 ---
 title: Java 入门 04｜包和访问控制权限
 date: 2026-12-16 11:03:49
-cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
-cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
+cover: '/img/java-cover-04-包与访问控制权限.png'
+cover_view: { fit: cover, x: 50, y: 41, zoom: 100 }
 tags:
   - 学习
   - Java

@@ -1,7 +1,7 @@
 ---
 title: Java 入门 01｜基础语法与数据类型
-cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
-cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
+cover: '/img/java-cover-01-基础语法与数据类型.png'
+cover_view: { fit: cover, x: 100, y: 77, zoom: 100 }
 date: 2026-12-12 12:56:55
 tags:
   - 学习

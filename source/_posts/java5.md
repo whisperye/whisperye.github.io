@@ -1,7 +1,7 @@
 ---
 title: Java 入门 06｜Object，Objects和多态
-cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
-cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
+cover: '/img/java-cover-06-Object与多态.png'
+cover_view: { fit: cover, x: 50, y: 77, zoom: 100 }
 date: 2026-12-17 17:54:59
 tags:
   - 学习
