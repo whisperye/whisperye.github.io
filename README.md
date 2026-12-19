@@ -1,5 +1,4 @@
 <div align="center">
-
 <img src="./source/img/avatar.png" alt="Whisper 的头像" width="120" />
 
 # Whisper's Blog
@@ -79,3 +78,49 @@ Tomorrow everything will be fine.
 ├── package.json      # 依赖和预览命令
 └── README.md         # 仓库介绍
 ```
+
+## 🚀 本地运行
+
+```bash
+# 1. 安装依赖（首次克隆后执行一次）
+npm install
+
+# 2. 本地预览（默认 http://localhost:4000）
+npm run server
+
+# 3. 本地生成静态文件到 public/（发布前检查用）
+npm run build
+```
+
+> 预览时浏览器打开 Hexo 输出的地址（通常 http://localhost:4000），
+> 修改 `source/_posts` 下的文章后刷新即可看到效果。
+
+## 📤 发布流程
+
+本项目通过 **GitHub Actions 自动部署**，无需手动构建：
+
+```bash
+git add .
+git commit -m "描述本次改动"
+git push origin main
+```
+
+推送后 `.github/workflows/pages.yml` 会自动执行 `hexo generate` 并部署到
+GitHub Pages，稍等片刻即可在 <https://whisperye.github.io/> 看到更新。
+
+### 提交信息约定
+
+为方便日后翻阅历史，建议遵循简单的前缀约定：
+
+| 前缀 | 用途 | 示例 |
+| --- | --- | --- |
+| `post:` | 发布/更新文章 | `post: 发布 Java 08 集合框架` |
+| `fix:` | 修复问题 | `fix: 修复移动端动画高度` |
+| `feat:` | 新增功能/页面 | `feat: 首页添加学习路线` |
+| `chore:` | 配置、依赖等杂项 | `chore: 更新依赖版本` |
+
+## 📄 许可证
+
+博客内容（文章、图片）采用
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+许可——署名、非商业使用、相同方式共享。代码部分可按需使用。

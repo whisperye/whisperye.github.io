@@ -1,0 +1,25 @@
+# License
+
+## 博客内容（文章与图片）
+
+本仓库中的博客文章（`source/_posts/` 下内容）与图片资源，采用
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可协议。
+
+您可以自由地：
+
+- **共享** —— 在任何媒介以任何形式复制、发行本作品；
+- **演绎** —— 修改、转换或以本作品为基础进行创作。
+
+惟须遵守下列条件：
+
+- **署名** —— 必须给出适当的署名，提供指向本许可协议的链接，并说明是否作出修改。
+- **非商业性使用** —— 不得将本作品用于商业目的。
+- **相同方式共享** —— 如果再混合、转换或基于本作品进行创作，必须基于与原先许可协议相同的许可协议分发您的贡献作品。
+
+完整许可文本见：<https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode>
+
+## 代码部分
+
+仓库中的主题、脚本等代码文件，除非单独注明，否则随附的第三方主题遵循其各自的许可证
+（如 Aurora 主题），其余自定义代码可按需使用，建议保留署名。
