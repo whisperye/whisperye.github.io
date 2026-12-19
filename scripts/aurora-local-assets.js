@@ -1,3 +1,5 @@
+const path = require('node:path');
+
 function renderHomeSubtitle(config) {
   const configured = Array.isArray(config.subtitle_quotes) ? config.subtitle_quotes : [];
   const quotes = [...new Set(configured.filter(quote => typeof quote === 'string')
@@ -32,10 +34,14 @@ hexo.extend.filter.register('_after_html_render', function (html) {
   const subtitleAssets = homeSubtitle
     ? `<link rel="stylesheet" href="${root}css/home-subtitle.css">\n<script defer src="${root}js/home-subtitle.js"></script>`
     : '';
+  const routeAssets = `<link rel="stylesheet" href="${root}css/home-learning-routes.css">\n<script defer src="${root}js/home-learning-routes.js"></script>`;
+  const learningRoutes = hexo.render.renderSync({
+    path: path.join(hexo.theme_dir, 'journal', 'learning-routes.ejs')
+  }, { root });
   const token = hexo.config.analytics?.cloudflare?.token;
   const beacon = typeof token === 'string' && /^[\da-f]{32}$/i.test(token)
     ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`
     : '';
-  const withAssets = localHtml.replace('</head>', `${cursorAssets}\n${embeddedCards}\n${homeBanner}${subtitleAssets}${beacon}</head>`);
-  return homeSubtitle ? withAssets.replace('</body>', () => `${homeSubtitle}</body>`) : withAssets;
+  const withAssets = localHtml.replace('</head>', `${cursorAssets}\n${embeddedCards}\n${homeBanner}${subtitleAssets}${routeAssets}${beacon}</head>`);
+  return withAssets.replace('</body>', () => `${homeSubtitle}${learningRoutes}</body>`);
 });
