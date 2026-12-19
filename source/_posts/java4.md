@@ -1,7 +1,7 @@
 ---
 title: Java 入门 05｜封装，继承和重写
-cover: '/img/22BF385611C708BD4D676F467D563F4E.jpg'
-cover_view: { fit: cover, x: 0, y: 70, zoom: 100 }
+cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
+cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
 date: 2026-12-17 16:36:28
 tags:
   - 学习

@@ -1,6 +1,7 @@
 ---
 title: Java 入门 02｜类、对象与方法
-cover: '/img/7123F21C6D88AFC26A662A63D69FDCF5.jpg'
+cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
+cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
 date: 2026-12-13 14:31:15
 tags:
   - 学习

@@ -1,7 +1,7 @@
 ---
 title: Java 入门 07｜抽象类，接口和其他常用类型
-cover: '/img/11B72C94505A7E60135CC8F9FD645CF3.jpg'
-cover_view: { fit: cover, x: 50, y: 72, zoom: 100 }
+cover: '/img/A10F89AC975FBBD7CC8036C3F173A870.jpg'
+cover_view: { fit: cover, x: 50, y: 21, zoom: 100 }
 date: 2026-12-18 18:37:06
 tags:
   - 学习
