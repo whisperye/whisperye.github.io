@@ -8,17 +8,19 @@ if (hexo.config.theme === 'aurora' && hexo.config.aurora_journal) {
   const readJson = async name => JSON.parse(await text(hexo.route.get(name)));
   const render = (name, locals) => hexo.render.render({ path: path.join(directory, `${name}.ejs`) }, locals);
 
-  // Aurora 2.5.3 loads custom pages on mount only. Key the routed component
-  // by page slug so navigating between two /page/:slug URLs remounts it.
-  async function keyCustomPages(shell) {
+  async function adaptRouter(shell) {
     const entry = shell.match(/<script type="module"[^>]*src="\/(static\/js\/[^"/]+\.js)"/)?.[1];
     if (!entry || !hexo.route.get(entry)) throw new Error('Aurora entry script missing');
     const source = await text(hexo.route.get(entry));
+    // Key custom pages by slug because Aurora only loads their content on mount.
     const view = '({Component:w})=>[P(Rt,{name:"fade-slide-y",mode:"out-in"},{default:Fe(()=>[(O(),we(uf(w)))])';
-    if (!source.includes(view)) throw new Error('Check Aurora router-view after theme upgrade');
+    const mount = /\.use\((\w+)\)\.use\(In\)\.use\(g_\)[^;]*;L_\(ni\);I_\.registerScrollSpy\(ni\);ni\.mount\("#app"\);/;
+    if (!source.includes(view) || !mount.test(source)) throw new Error('Check Aurora router integration after theme upgrade');
     const keyed = view.replace('Component:w', 'Component:w,route:currentRoute')
       .replace('we(uf(w))', 'we(uf(w),currentRoute.name==="page-slug"?{key:currentRoute.params.slug}:null)');
-    hexo.route.set(entry, source.replace(view, keyed));
+    const routed = source.replace(view, keyed)
+      .replace(mount, (setup, router) => `${setup}routeArticleLinks(${router});`);
+    hexo.route.set(entry, `import { routeArticleLinks } from '../../js/article-links.js';\n${routed}`);
   }
 
   hexo.extend.filter.register('_after_html_render', html => html.replace('</head>',
@@ -28,7 +30,7 @@ if (hexo.config.theme === 'aurora' && hexo.config.aurora_journal) {
   hexo.extend.filter.register('after_generate', async () => {
     const site = await readJson('api/site.json');
     const shell = await text(hexo.route.get('index.html'));
-    await keyCustomPages(shell);
+    await adaptRouter(shell);
     const articles = hexo.route.list().filter(key => /^api\/articles\/[^/]+\.json$/.test(key));
     const posts = await Promise.all(articles.map(readJson));
     posts.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
