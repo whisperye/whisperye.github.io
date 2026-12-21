@@ -88,6 +88,16 @@ C中定义常量一般是在数据类型名称前加`const`, Java则是加`final
 
 # 数据类型
 
+>   Java中的类型分为两大类：
+>
+>   基本类型： byte short int long float double char boolean
+>
+>   引用类型：类， 接口， 数组，枚举， 注解， String
+
+**基本类型：变量直接装值，操作的是值。**
+
+**引用类型：变量里存的不是值本身，而是"对象的地址（引用）"**
+
 ## byte
 
 `byte`在Java中可以当作一个数据类型，在c或者c++里都是没有的
