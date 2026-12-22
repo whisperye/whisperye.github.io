@@ -313,3 +313,231 @@ String str = s.repeat(5);//复制s的内容五次给str
 str = ABCABCABCABCABC
 ```
 
+## 文本块(Java 15后)
+
+>   文本块就是「**所见即所得的字符串字面量**」——用 `"""` 包住，结尾位置定缩进，省掉一堆 `+` 和 `\n`。
+
+改版前在 Java 里拼多行字符串特别痛苦，得用 `+` 一段段连，还要自己写 `\n`、转义双引号：
+
+```java
+String html = "<html>\n" +
+              "  <body>\n" +
+              "    <p>Hello</p>\n" +
+              "  </body>\n" +
+              "</html>";
+```
+
+文本块就是让你用三个双引号 `"""` 把一大段文字原样包起来，所见即所得：
+
+```java
+String html = """
+              <html>
+                <body>
+                  <p>Hello</p>
+                </body>
+              </html>
+              """;
+```
+
+**1. 结束符决定缩进**
+
+文本块的缩进不是看最前面，而是看**结尾那个 `"""` 的位置**。它前面到行首的空格就是「最小缩进」，会从每行里减掉。所以 `"""` 顶格写最省事：
+
+```java
+String text = """
+    第一行
+    第二行
+    """;   
+    // 缩进规则：文本块每行前面用于对齐的空格，是否被去掉，取决于结尾 """ 的缩进（取所有行最小缩进）。结尾 """ 顶格 → 空格全保留；结尾 """ 与内容对齐 → 对齐的空格被统一删除。
+```
+
+**2.首行换行与空行**
+开头的 `""" `后面直接跟内容，结果不会多出一个空行；想要开头空行，就在 `""" `后立刻回车留一行空行。
+
+```java
+String a = """
+ 没有多余开头空行""";          // a == "没有多余开头空行"
+
+String b = """
+
+开头有空行
+""";                          // b == "\n开头有空行\n"
+```
+
+**3. 引号不用再疯狂转义**
+
+普通字符串里写双引号，得用反斜杠转义，不然编译器会以为字符串到这就结束了：
+
+```java
+String json = "{\"name\": \"大飞鱼\"}";   // 每个 " 都要加 \，很啰嗦
+```
+
+>   **转义**：用反斜杠 `\` 给一个特殊字符「解除功能」，让它变回普通文字。比如 `\"` 表示「这里真的是一个双引号」，`\\` 表示「这里真的是一个反斜杠」，`\n` 表示「换行」。
+
+文本块里，双引号直接写就行，不用一个个加 `\`：
+
+```java
+String json = """
+    {"name": "大飞鱼"}
+    """;
+```
+
+只有一种情况要转义——**连续出现三个引号**，因为会跟结尾的 `"""` 撞车：
+
+```java
+String s = """
+    他说：\"""你好\"""
+    """;     // 想输出三个引号，得写成 \"""
+```
+
+**4. 用 `\` 取消换行、`\s` 保留尾部空格**
+
+行尾加 `\`，这一行的换行符就不算数（适合拼长串）；行尾加 `\s`，末尾的空格会保留（否则默认被吃掉）：
+
+```java
+String query = """
+    SELECT id, name \
+    FROM users
+    """;
+```
+
+**5. 本质还是 String**
+
+文本块编译完就是一个普通的 `String`，跟普通字符串在 `equals`、`+`、`intern` 上都一样，可以放心用 `formatted()`、`stripIndent()` 这些方法。
+
+## 正则表达式
+
+用来规定字符串格式的模式，规则很多， 以下简单介绍
+
+```java
+public static void main(String args[])
+{
+	String str = "oooo";
+
+	boolean s = str.matches("o+");
+	//matches方法用于对给定正则表达式进行匹配， 成功为true， 否则为false。 此处的+号表示前面这个字符匹配一次或多次， 此处是匹配的上的
+	//所以s = true;
+}
+```
+
+### 限定符
+
+用来规定指定组件必须要出现多少次的符号
+
+>注意这个指定组件只指限定符前面的子表达式（一个字符或者写成`[]`形式），如果要匹配的字符串不全是这个字符， 在matches里要补全
+>
+>比如判断`zooooo`里是否 有多个`o`， 就要写成`matches("zo*")`
+
+| 限定符 | 描述                                                         |
+| ------ | ------------------------------------------------------------ |
+| *      | 匹配前面点子表达式0次或多次                                  |
+| +      | 匹配1次或多次                                                |
+| ?      | 匹配0次或1次                                                 |
+| {n}    | 匹配确定的n次(n为非负整数)                                   |
+| {n,}   | 至少匹配n次                                                  |
+| {n,m}  | 最少匹配n次最多匹配m次(n <= m，注意逗号和两个数之间不能有空格) |
+
+| 字符形式 | 描述                                                         |
+| -------- | ------------------------------------------------------------ |
+| [ABC]    | 匹配[]中的所有字符                                           |
+| [^ABC]   | 匹配除了[]中字符的所有字符                                   |
+| [A-Z]    | 表示匹配一个区间                                             |
+| .        | 表示匹配除了(\n, \r)之外的任何单个字符， 相当于[ ^\n\r]      |
+| [\s\S]   | 匹配所有。因为\s是匹配所有空白符， 包括换行， \S是匹配所有非空白符， 不包括换行。 |
+| \w       | 匹配字母， 数字， 下划线。相当于[A-Za-z0-9_]                 |
+
+## switch
+
+在入门第一节里已经说过switch结构已经简化的不成样子了， 结果老辈子的权威还在增加
+
+>注意Java25之前switch里只能用引用类型的对象， 用基本类型会报错（int之类的）
+
+### 直接进行数据类型的匹配（Java21过后）
+
+```java
+public static void test(Object obj)
+{
+	String t = switch(obj)
+	{
+		case String s -> "String";
+		case Integer i -> "Integer";
+		case null -> "null";//甚至还可以直接判断null
+		default -> "Other";
+	};
+    //这个匹配类型后面的变量名用不上， 但是不知道为什么必须要有， 于是后面就又加强了
+	System.out.println(type);
+}
+```
+
+### 变量名的省略（Java22过后）
+
+加强过后匹配对应类型之后不用写变量名直接写`_`就行了， 所以上面的代码就可以改成
+
+```java
+public static void test(Object obj)
+{
+	String t = switch(obj)
+	{
+		case String _ -> "String";
+		case Integer _ -> "Integer";
+		case null -> "null";//甚至还可以直接判断null
+		default -> "Other";
+	};
+    
+	System.out.println(t);
+}
+```
+
+### 守卫条件（Java25过后）
+
+也可以叫附加条件， 用`when`, 这个条件可以是任何判断(返回值是boolean类型)
+
+```java
+public static void test(String str)
+{
+	String t = switch(str)
+	{
+		case String s when s.isEmpty() -> "EMPTY";
+		case String s when s.matches("o+") -> "o+";
+		case String s when s.contains("AAA") -> "AAA";//contains意思是包含， 应该能理解吧
+		default -> "DEFAULT";
+	};
+	
+	System.out.println(t)
+}
+```
+
+### 记录类型的解构
+
+```java
+record Point(int x, int y) {}//Point是一个记录类
+
+public static Integer test(Object obj)
+{
+	return Switch(obj)
+	{
+		case Point(int x, int y) -> x + y;//直接输出记录类里的两个参数
+		//如果只想用其中一个参数， 就可以把不用的那个用_代替
+		case Point(int x, int _) -> x;
+		case String _ -> 10;
+		default -> 5;
+	};
+}
+```
+
+#### 记录类型里的匹配
+
+```java
+record Point(Object data) {}//Point是一个记录类
+
+public static Integer test(Object obj)
+{
+	return Switch(obj)
+    {
+		case Point(String s) -> "Point" + "String";//直接对Point这个记录类里的参数进行类型判断
+		case Point(Integer s) -> "Point" + "Integer";
+		default -> 5;
+	};
+}
+```
+

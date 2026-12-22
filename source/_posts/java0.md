@@ -161,6 +161,17 @@ var i = 2.2;
 //此时都是可以过编译的
 ```
 
+## Object
+
+Object是所有类的父类（父类是什么后面会讲）， 和var有点类似， 它也可以任意识别类型， 但是var后续不能修改， 只能识别一次。
+
+Object变量是可以进行类型之间的转换的
+
+```java
+Object o = 10;
+o = "abc";//如果换成var就不行
+```
+
 ## switch结构
 
 在Java14之前switch结构都可以跟C里的switch一样写，Java14之后可以简化
