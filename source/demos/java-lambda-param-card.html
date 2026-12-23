@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Lambda 带参带返回值 · 代码运行卡片</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-code: #0d1117;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --purple: #a371f7;
+    --pink: #f778ba;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+  }
+  .wrap { width: 100%; max-width: 960px; }
+
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .intro h1 .grad {
+    background: linear-gradient(90deg, #58a6ff, #a371f7, #f778ba);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .intro p { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 12px;
+    display: flex;
+  }
+
+  .code-col {
+    flex: 1 1 52%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .code-head .lang { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+  .code-head .head-btns { display: flex; gap: 4px; }
+  .code-head .fold {
+    font-size: 12px; color: var(--text-dim); cursor: pointer;
+    background: none; border: none; font-family: inherit; padding: 2px 6px; border-radius: 4px;
+  }
+  .code-head .fold:hover { color: var(--accent); }
+  .code-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    background: var(--bg-code); padding: 12px 0; overflow-x: auto;
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 300px;
+  }
+  .code-body.collapsed { display: none; }
+  .code-line { display: flex; padding: 0 16px; min-height: 21px; }
+  .code-line .ln {
+    width: 30px; flex: 0 0 30px; text-align: right;
+    padding-right: 12px; color: #484f58; user-select: none;
+  }
+  .code-line .cd { white-space: pre; color: #c9d1d9; }
+  .code-line.active { background: rgba(88,166,255,.10); }
+  .code-line.active .ln { color: var(--accent); }
+
+  .tok-kw { color: #ff7b72; }
+  .tok-type { color: #ffa657; }
+  .tok-str { color: #a5d6ff; }
+  .tok-cmt { color: #8b949e; font-style: italic; }
+  .tok-num { color: #79c0ff; }
+  .tok-punc { color: #8b949e; }
+  .tok-member { color: #7ee787; }
+
+  .run-col {
+    flex: 1 1 48%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elev);
+  }
+  .ctrl-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; flex: 0 0 auto;
+  }
+  .btn {
+    border: none; cursor: pointer; font-size: 13px; font-weight: 600;
+    font-family: inherit; padding: 7px 14px; border-radius: 7px;
+    transition: filter .15s, transform .05s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-run { background: linear-gradient(90deg, #58a6ff, #a371f7); color: #fff; }
+  .btn-run:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #8b949e; }
+  .speed-box { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .speed-box label { font-size: 11px; color: var(--text-dim); }
+  input[type=range] {
+    -webkit-appearance: none; width: 70px; height: 4px;
+    border-radius: 2px; background: #30363d; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px;
+    border-radius: 50%; background: #a371f7; cursor: pointer;
+  }
+  .speed-val { font-size: 11px; color: var(--text-dim); min-width: 22px; }
+
+  .step-indicator {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .step-indicator span { font-size: 11px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; }
+  .step-track { flex: 1; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
+  .step-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #58a6ff, #a371f7); border-radius: 2px; transition: width .2s; }
+
+  .stages { display: flex; gap: 5px; padding: 9px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex: 0 0 auto; }
+  .stage {
+    font-size: 11px; padding: 3px 9px; border-radius: 12px;
+    color: var(--text-dim); background: #21262d; border: 1px solid var(--border); white-space: nowrap;
+    transition: all .25s;
+  }
+  .stage.current { color: #fff; background: rgba(88,166,255,.15); border-color: #58a6ff; }
+  .stage.done { color: var(--green); border-color: rgba(63,185,80,.4); }
+
+  .out-head {
+    padding: 9px 14px; font-size: 12px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  }
+  .out-head .dot { width: 8px; height: 8px; border-radius: 50%; background: #30363d; transition: all .2s; }
+  .out-head .dot.running { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .out-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+    padding: 2px 14px 14px; background: var(--bg);
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 200px;
+    scroll-behavior: smooth;
+  }
+  .out-line { white-space: pre-wrap; word-break: break-all; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+  .out-line.show { opacity: 1; transform: none; }
+  .out-line.stdout { color: #c9d1d9; }
+  .out-line.sys { color: var(--text-dim); }
+  .out-line.info { color: var(--accent); }
+  .out-line.warn { color: var(--yellow); }
+  .out-line.stderr { color: var(--red); }
+  .cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--green); vertical-align: middle;
+    animation: blink 1s steps(1) infinite;
+  }
+  .cursor.off { opacity: 0; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hint {
+    margin-top: 12px; font-size: 12.5px; color: #d29922;
+    background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.3);
+    border-radius: 8px; padding: 10px 14px; line-height: 1.6;
+  }
+  .hint code { font-family: var(--mono); background: rgba(210,153,34,.15); padding: 1px 5px; border-radius: 4px; }
+
+  @media (max-width: 720px) {
+    .card { flex-direction: column; }
+    .code-col { border-right: none; border-bottom: 1px solid var(--border); }
+    .code-body { min-height: 0; max-height: 320px; }
+    .out-body { min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <h1><span class="grad">Lambda 带参带返回值</span> · 运行演示</h1>
+    <p>点「运行」，看 <code style="font-family:var(--mono)">(a) -&gt; { ... return ...; }</code> 怎么接收参数、算出结果并返回。</p>
+  </div>
+
+  <div class="card">
+
+    <div class="code-col">
+      <div class="code-head">
+        <span class="lang">Java</span>
+        <div class="head-btns">
+          <button class="fold" id="copyBtn">复制</button>
+          <button class="fold" id="foldBtn">折叠</button>
+        </div>
+      </div>
+      <div class="code-body" id="codeBody">
+        <div class="code-line" data-ln="1"><span class="ln">1</span><span class="cd"><span class="tok-cmt">// Study —— 函数式接口：study(int) 返回 String</span></span></div>
+        <div class="code-line" data-ln="2"><span class="ln">2</span><span class="cd"><span class="tok-kw">interface</span> <span class="tok-type">Study</span> {</span></div>
+        <div class="code-line" data-ln="3"><span class="ln">3</span><span class="cd">    <span class="tok-type">String</span> study(<span class="tok-kw">int</span> a);  <span class="tok-cmt">// 唯一抽象方法：有参、有返回值</span></span></div>
+        <div class="code-line" data-ln="4"><span class="ln">4</span><span class="cd">}</span></div>
+        <div class="code-line" data-ln="5"><span class="ln">5</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="6"><span class="ln">6</span><span class="cd"><span class="tok-cmt">// 运行入口（本板块补充）</span></span></div>
+        <div class="code-line" data-ln="7"><span class="ln">7</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Main</span> {</span></div>
+        <div class="code-line" data-ln="8"><span class="ln">8</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> main(<span class="tok-type">String</span>[] args) {</span></div>
+        <div class="code-line" data-ln="9"><span class="ln">9</span><span class="cd">        <span class="tok-type">Study</span> s = (a) -&gt; {  <span class="tok-cmt">// (a) 是参数，类型自动推断成 int</span></span></div>
+        <div class="code-line" data-ln="10"><span class="ln">10</span><span class="cd">            System.out.println(<span class="tok-str">"我是学习方法"</span>);</span></div>
+        <div class="code-line" data-ln="11"><span class="ln">11</span><span class="cd">            <span class="tok-kw">return</span> <span class="tok-str">"今天学会了"</span> + a;  <span class="tok-cmt">// 返回 String</span></span></div>
+        <div class="code-line" data-ln="12"><span class="ln">12</span><span class="cd">        };  <span class="tok-cmt">// 分号：整块是一个赋值表达式</span></span></div>
+        <div class="code-line" data-ln="13"><span class="ln">13</span><span class="cd">        System.out.println(s.study(10));  <span class="tok-cmt">// 传入 10，接收返回结果打印</span></span></div>
+        <div class="code-line" data-ln="14"><span class="ln">14</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="15"><span class="ln">15</span><span class="cd">}</span></div>
+      </div>
+    </div>
+
+    <div class="run-col">
+      <div class="ctrl-bar">
+        <button class="btn btn-run" id="btnRun">▶ 运行</button>
+        <button class="btn btn-ghost" id="btnPrev">◀ 上一步</button>
+        <button class="btn btn-ghost" id="btnNext">下一步 ▶</button>
+        <button class="btn btn-ghost" id="btnReset">↺ 重置</button>
+        <div class="speed-box">
+          <label>速度</label>
+          <input type="range" id="speed" min="1" max="5" value="3">
+          <span class="speed-val" id="speedVal">中</span>
+        </div>
+      </div>
+      <div class="step-indicator">
+        <span id="stepCount">第 0 / 17 步</span>
+        <div class="step-track"><div class="step-fill" id="stepFill"></div></div>
+      </div>
+
+      <div class="stages" id="stages">
+        <span class="stage" data-stage="0">① 编译</span>
+        <span class="stage" data-stage="1">② lambda 赋值</span>
+        <span class="stage" data-stage="2">③ 传参调用</span>
+        <span class="stage" data-stage="3">④ 执行并返回</span>
+      </div>
+
+      <div class="out-head"><span class="dot" id="outDot"></span> 输出</div>
+      <div class="out-body" id="outBody"></div>
+    </div>
+
+  </div>
+
+  <div class="hint">
+    💡 这里比无参版多了两点：<code>(a)</code> 是参数列表（类型从 <code>Study.study(int)</code> 自动推断），方法体里用 <code>return</code> 返回了 <code>String</code>。整体等价于匿名内部类 <code>new Study() { public String study(int a) {...} }</code>。
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const SPEED_MS = [900, 650, 450, 300, 170];
+  const SPEED_LABELS = ["最慢", "慢", "中", "快", "最快"];
+
+  const steps = [
+    { line: null, stage: 0, out: { type: "sys",   text: "$ javac Main.java" } },
+    { line: 1,    stage: 0, out: null },
+    { line: 2,    stage: 0, out: null },
+    { line: 3,    stage: 0, out: { type: "info",  text: "编译成功 ✓（Study.class / Main.class）" } },
+    { line: null, stage: 1, out: { type: "sys",   text: "$ java Main" } },
+    { line: 8,    stage: 1, out: { type: "info",  text: "main() 开始执行" } },
+    { line: 9,    stage: 1, out: { type: "info",  text: "Study s = (a) -> { ... } → 实现接口的 study(int) 方法" } },
+    { line: 9,    stage: 1, out: { type: "info",  text: "(a) 参数类型从 Study.study(int a) 自动推断为 int" } },
+    { line: 12,   stage: 1, out: { type: "info",  text: "分号收尾：整块是一个赋值表达式" } },
+    { line: 13,   stage: 2, out: { type: "info",  text: "s.study(10) → 把 10 传给参数 a" } },
+    { line: 10,   stage: 3, out: { type: "stdout", text: "我是学习方法" } },
+    { line: 11,   stage: 3, out: { type: "info",  text: "拼接 \"今天学会了\" + a = \"今天学会了\" + 10" } },
+    { line: 11,   stage: 3, out: { type: "info",  text: "return \"今天学会了10\"，返回给调用处" } },
+    { line: 13,   stage: 3, out: { type: "stdout", text: "今天学会了10" } },
+    { line: 14,   stage: 3, out: { type: "info",  text: "main() 返回" } },
+    { line: null, stage: 3, out: { type: "sys",   text: "程序结束 ✓" } },
+  ];
+
+  const speedInput = document.getElementById("speed");
+  const speedVal = document.getElementById("speedVal");
+  const btnRun = document.getElementById("btnRun");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnReset = document.getElementById("btnReset");
+  const foldBtn = document.getElementById("foldBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const codeBody = document.getElementById("codeBody");
+  const outBody = document.getElementById("outBody");
+  const outDot = document.getElementById("outDot");
+  const codeLines = Array.from(document.querySelectorAll(".code-line"));
+  const stageEls = Array.from(document.querySelectorAll(".stage"));
+  const stepCount = document.getElementById("stepCount");
+  const stepFill = document.getElementById("stepFill");
+
+  let idx = 0, timer = null, running = false;
+
+  function speedMs() { return SPEED_MS[parseInt(speedInput.value, 10) - 1]; }
+  function updateSpeedLabel() { speedVal.textContent = SPEED_LABELS[parseInt(speedInput.value, 10) - 1]; }
+
+  function highlightLine(ln) {
+    codeLines.forEach(function (l) { l.classList.remove("active"); });
+    if (ln == null) return;
+    const target = codeLines.find(function (l) { return l.dataset.ln === String(ln); });
+    if (target) { target.classList.add("active"); target.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+
+  function setStage(activeIdx) {
+    stageEls.forEach(function (el) {
+      const s = parseInt(el.dataset.stage, 10);
+      el.classList.remove("current", "done");
+      if (s < activeIdx) el.classList.add("done");
+      else if (s === activeIdx) el.classList.add("current");
+    });
+  }
+
+  function applyStep(n) {
+    if (n < 0) n = 0;
+    if (n > steps.length) n = steps.length;
+    idx = n;
+
+    outBody.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const s = steps[i];
+      if (s.out) {
+        const div = document.createElement("div");
+        div.className = "out-line " + s.out.type + " show";
+        div.textContent = s.out.text;
+        outBody.appendChild(div);
+      }
+    }
+    const curDiv = document.createElement("div");
+    curDiv.className = "out-line sys";
+    curDiv.innerHTML = '<span class="cursor' + (n >= steps.length ? ' off' : '') + '" id="cursorEl"></span>';
+    outBody.appendChild(curDiv);
+    outBody.scrollTop = outBody.scrollHeight;
+
+    let hl = null;
+    for (let i = n - 1; i >= 0; i--) {
+      if (steps[i].line != null) { hl = steps[i].line; break; }
+    }
+    highlightLine(hl);
+
+    let st = -1;
+    for (let i = n - 1; i >= 0; i--) { st = steps[i].stage; break; }
+    if (n >= steps.length) st = stageEls.length;
+    setStage(st);
+
+    if (n <= 0) {
+      btnRun.innerHTML = "▶ 运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    } else if (n >= steps.length) {
+      btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    }
+
+    stepCount.textContent = "第 " + n + " / " + steps.length + " 步";
+    stepFill.style.width = (n / steps.length * 100) + "%";
+  }
+
+  function resetAll() { stop(); applyStep(0); }
+  function stop() { if (timer) { clearTimeout(timer); timer = null; } running = false; outDot.classList.remove("running"); }
+
+  function stepForward() { stop(); if (idx >= steps.length) return; applyStep(idx + 1); }
+  function stepBack() { stop(); if (idx <= 0) return; applyStep(idx - 1); }
+
+  function run() {
+    if (running) return;
+    if (idx >= steps.length) { resetAll(); }
+    running = true;
+    outDot.classList.add("running");
+    btnRun.innerHTML = "⏸ 运行中…"; btnRun.disabled = true;
+    timer = setTimeout(function () {
+      if (idx >= steps.length) { finish(); return; }
+      applyStep(idx + 1);
+      timer = setTimeout(arguments.callee, speedMs());
+    }, speedMs());
+  }
+
+  function finish() {
+    stop();
+    applyStep(steps.length);
+    btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+  }
+
+  btnRun.addEventListener("click", function () {
+    if (running) { stop(); btnRun.innerHTML = idx >= steps.length ? "↻ 重新运行" : "▶ 继续"; btnRun.disabled = false; return; }
+    run();
+  });
+  btnNext.addEventListener("click", stepForward);
+  btnPrev.addEventListener("click", stepBack);
+  btnReset.addEventListener("click", resetAll);
+  speedInput.addEventListener("input", function () {
+    updateSpeedLabel();
+    if (running) {
+      stop();
+      running = true; outDot.classList.add("running");
+      timer = setTimeout(function () {
+        if (idx >= steps.length) { finish(); return; }
+        applyStep(idx + 1);
+        timer = setTimeout(arguments.callee, speedMs());
+      }, speedMs());
+    }
+  });
+  foldBtn.addEventListener("click", function () {
+    const collapsed = codeBody.classList.toggle("collapsed");
+    foldBtn.textContent = collapsed ? "展开" : "折叠";
+    reportHeight();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    const lines = codeLines.map(function (l) { return l.querySelector(".cd").textContent; });
+    const codeText = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codeText).then(function () {
+        copyBtn.textContent = "已复制 ✓";
+        setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+      }).catch(function () { fallbackCopy(codeText); });
+    } else { fallbackCopy(codeText); }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); copyBtn.textContent = "已复制 ✓"; }
+    catch (e) { copyBtn.textContent = "复制失败"; }
+    document.body.removeChild(ta);
+    setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); stepForward(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+    else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); btnRun.click(); }
+  });
+
+  function reportHeight() {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ __cardHeight: h }, "*"); } catch (e) {}
+    }
+  }
+  reportHeight();
+  window.addEventListener("load", reportHeight);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(reportHeight);
+    ro.observe(document.body);
+    ro.observe(document.documentElement);
+  }
+  window.addEventListener("resize", reportHeight);
+
+  updateSpeedLabel();
+  resetAll();
+})();
+</script>
+</body>
+</html>
