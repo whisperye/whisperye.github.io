@@ -1,5 +1,5 @@
 ---
-title: Jaca中级
+title: Java 中级 05｜常用工具类
 cover: '/img/23F30806F8CBA3292F3C6861FDA0894E.jpg'
 cover_view: { fit: cover, x: 50, y: 20, zoom: 100 }
 date: 2026-12-28 15:30:50
