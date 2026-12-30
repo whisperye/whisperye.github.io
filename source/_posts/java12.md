@@ -353,7 +353,7 @@ public interface Consumer<T>
 
 >这个内部有点长， 我就不写出来了， 感兴趣的自己去IDEA看吧， 下面我就直接演示使用了
 
- <iframe src="/demos/Function-card.html" title="Function演示" width="100%" style="border: 0;"></iframe>
+ <iframe src="/demos/function-card.html" title="Function演示" width="100%" style="border: 0;"></iframe>
 
 ### Predicate断言型函数式接口
 

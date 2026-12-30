@@ -22,7 +22,8 @@
     if (!page || page.readyState !== 'complete' || !frame.closest('.post-html')) return;
     const url = new URL(page.URL);
     if (url.origin !== demosUrl.origin || !url.pathname.startsWith(demosUrl.pathname)) return;
-    if (!/^java-[a-z0-9-]+-card\.html$/.test(url.pathname.slice(demosUrl.pathname.length))) return;
+    const fileName = url.pathname.slice(demosUrl.pathname.length);
+    if (!/^(java-[a-z0-9-]+-(card|template)\.html|(consumer|function|predicate|supplier|optional|optional-basic)-card\.html)$/i.test(fileName)) return;
 
     const wrap = page.querySelector('.wrap');
     if (!wrap) return;
