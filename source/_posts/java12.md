@@ -1,7 +1,7 @@
 ---
 title: Java 中级 06｜泛型
-cover: '/img/8C717B4B9C45113288255EEB40ADCB26.jpg'
-cover_view: { fit: cover, x: 50, y: 49, zoom: 100 }
+cover: '/img/BEA789241A023BEDCC0F283A8854C800.jpg'
+cover_view: { fit: cover, x: 50, y: 39, zoom: 100 }
 date: 2026-12-30 15:44:42
 tags:
   - 学习
