@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Java Lambda 表达式 · 代码运行卡片</title>
+<title>Java Optional 基础 · 代码运行卡片</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -30,7 +30,7 @@
     align-items: flex-start;
     padding: 40px 16px;
   }
-  .wrap { width: 100%; max-width: 960px; }
+  .wrap { width: 100%; max-width: 1000px; }
 
   .intro { margin-bottom: 14px; }
   .intro h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
@@ -49,8 +49,9 @@
     display: flex;
   }
 
+  /* ============ 左栏：代码 ============ */
   .code-col {
-    flex: 1 1 52%;
+    flex: 1 1 58%;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -62,7 +63,6 @@
     flex: 0 0 auto;
   }
   .code-head .lang { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
-  .code-head .head-btns { display: flex; gap: 4px; }
   .code-head .fold {
     font-size: 12px; color: var(--text-dim); cursor: pointer;
     background: none; border: none; font-family: inherit; padding: 2px 6px; border-radius: 4px;
@@ -72,15 +72,15 @@
     font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
     background: var(--bg-code); padding: 12px 0; overflow-x: auto;
     flex: 1 1 auto; overflow-y: auto;
-    min-height: 300px;
+    min-height: 340px;
   }
-  .code-body.collapsed { display: none; }
+  .code-body.collapsed { max-height: 160px; min-height: 160px; }
   .code-line { display: flex; padding: 0 16px; min-height: 21px; }
   .code-line .ln {
     width: 30px; flex: 0 0 30px; text-align: right;
     padding-right: 12px; color: #484f58; user-select: none;
   }
-  .code-line .cd { white-space: pre; color: #c9d1d9; }
+  .code-line .cd { white-space: pre-wrap; word-break: break-word; color: #c9d1d9; }
   .code-line.active { background: rgba(88,166,255,.10); }
   .code-line.active .ln { color: var(--accent); }
 
@@ -90,10 +90,10 @@
   .tok-cmt { color: #8b949e; font-style: italic; }
   .tok-num { color: #79c0ff; }
   .tok-punc { color: #8b949e; }
-  .tok-member { color: #7ee787; }
 
+  /* ============ 右栏：控制 + 阶段 + 输出 ============ */
   .run-col {
-    flex: 1 1 48%;
+    flex: 1 1 42%;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -105,7 +105,7 @@
     flex-wrap: wrap; flex: 0 0 auto;
   }
   .btn {
-    border: none; cursor: pointer; font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer; font-size: 13px; font-weight:600;
     font-family: inherit; padding: 7px 14px; border-radius: 7px;
     transition: filter .15s, transform .05s;
   }
@@ -126,6 +126,18 @@
     border-radius: 50%; background: #a371f7; cursor: pointer;
   }
   .speed-val { font-size: 11px; color: var(--text-dim); min-width: 22px; }
+
+  .input-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-bottom: 1px solid var(--border); flex: 0 0 auto;
+  }
+  .input-bar .lbl { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+  .input-bar .chip {
+    font-size: 12px; padding: 4px 12px; border-radius: 12px; cursor: pointer;
+    color: var(--text-dim); background: #21262d; border: 1px solid var(--border);
+    font-family: inherit; transition: all .2s;
+  }
+  .input-bar .chip.active { color: #fff; background: rgba(88,166,255,.18); border-color: var(--accent); }
 
   .step-indicator {
     display: flex; align-items: center; gap: 8px;
@@ -155,7 +167,7 @@
     font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
     padding: 2px 14px 14px; background: var(--bg);
     flex: 1 1 auto; overflow-y: auto;
-    min-height: 200px;
+    min-height: 220px;
     scroll-behavior: smooth;
   }
   .out-line { white-space: pre-wrap; word-break: break-all; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
@@ -163,7 +175,6 @@
   .out-line.stdout { color: #c9d1d9; }
   .out-line.sys { color: var(--text-dim); }
   .out-line.info { color: var(--accent); }
-  .out-line.warn { color: var(--yellow); }
   .out-line.stderr { color: var(--red); }
   .cursor {
     display: inline-block; width: 8px; height: 14px;
@@ -173,13 +184,7 @@
   .cursor.off { opacity: 0; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  .hint {
-    margin-top: 12px; font-size: 12.5px; color: #d29922;
-    background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.3);
-    border-radius: 8px; padding: 10px 14px; line-height: 1.6;
-  }
-  .hint code { font-family: var(--mono); background: rgba(210,153,34,.15); padding: 1px 5px; border-radius: 4px; }
-
+  /* 窄屏：两栏变上下堆叠 */
   @media (max-width: 720px) {
     .card { flex-direction: column; }
     .code-col { border-right: none; border-bottom: 1px solid var(--border); }
@@ -192,38 +197,49 @@
 <div class="wrap">
 
   <div class="intro">
-    <h1><span class="grad">Lambda 表达式</span> · 运行演示</h1>
-    <p>点「运行」，看匿名内部类那几行怎么被 <code style="font-family:var(--mono)">() -&gt; { ... }</code> 一行压掉。</p>
+    <h1><span class="grad">Optional</span> · ifPresent / get / orElse / map · 运行演示</h1>
+    <p>切换输入 <code>null</code> 或 <code>"hello world"</code>，看 <code>Optional</code> 各基础方法在空值/有值下的行为差异：<code>ifPresent</code>、<code>get</code>、<code>orElse</code>、<code>map</code>。</p>
   </div>
 
   <div class="card">
 
+    <!-- 左栏：代码 -->
     <div class="code-col">
       <div class="code-head">
         <span class="lang">Java</span>
-        <div class="head-btns">
-          <button class="fold" id="copyBtn">复制</button>
-          <button class="fold" id="foldBtn">折叠</button>
-        </div>
+        <button class="fold" id="copyBtn">复制</button>
+        <button class="fold" id="foldBtn">折叠</button>
       </div>
       <div class="code-body" id="codeBody">
-        <div class="code-line" data-ln="1"><span class="ln">1</span><span class="cd"><span class="tok-cmt">// Student —— 函数式接口（只有一个抽象方法）</span></span></div>
-        <div class="code-line" data-ln="2"><span class="ln">2</span><span class="cd"><span class="tok-kw">interface</span> <span class="tok-type">Student</span> {</span></div>
-        <div class="code-line" data-ln="3"><span class="ln">3</span><span class="cd">    <span class="tok-kw">void</span> test();  <span class="tok-cmt">// 唯一抽象方法：lambda 实现的就是它</span></span></div>
-        <div class="code-line" data-ln="4"><span class="ln">4</span><span class="cd">}</span></div>
-        <div class="code-line" data-ln="5"><span class="ln">5</span><span class="cd"></span></div>
-        <div class="code-line" data-ln="6"><span class="ln">6</span><span class="cd"><span class="tok-cmt">// 运行入口（本板块补充）</span></span></div>
-        <div class="code-line" data-ln="7"><span class="ln">7</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Main</span> {</span></div>
-        <div class="code-line" data-ln="8"><span class="ln">8</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> main(<span class="tok-type">String</span>[] args) {</span></div>
-        <div class="code-line" data-ln="9"><span class="ln">9</span><span class="cd">        <span class="tok-type">Student</span> s = () -&gt; {  <span class="tok-cmt">// 参数列表 () → 方法体</span></span></div>
-        <div class="code-line" data-ln="10"><span class="ln">10</span><span class="cd">            System.out.println(<span class="tok-str">"我是匿名内部类的实现"</span>);</span></div>
-        <div class="code-line" data-ln="11"><span class="ln">11</span><span class="cd">        };  <span class="tok-cmt">// 分号：整块是一个赋值表达式</span></span></div>
-        <div class="code-line" data-ln="12"><span class="ln">12</span><span class="cd">        s.test();  <span class="tok-cmt">// 调用接口方法，执行 lambda 的方法体</span></span></div>
-        <div class="code-line" data-ln="13"><span class="ln">13</span><span class="cd">    }</span></div>
-        <div class="code-line" data-ln="14"><span class="ln">14</span><span class="cd">}</span></div>
+        <div class="code-line" data-ln="1"><span class="ln">1</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Main</span></span></div>
+        <div class="code-line" data-ln="2"><span class="ln">2</span><span class="cd">{</span></div>
+        <div class="code-line" data-ln="3"><span class="ln">3</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> main(String[] args)</span></div>
+        <div class="code-line" data-ln="4"><span class="ln">4</span><span class="cd">    {</span></div>
+        <div class="code-line" data-ln="5"><span class="ln">5</span><span class="cd">        test(<span class="tok-kw">null</span>);</span></div>
+        <div class="code-line" data-ln="6"><span class="ln">6</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="7"><span class="ln">7</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="8"><span class="ln">8</span><span class="cd">    <span class="tok-kw">private</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> test(String str)</span></div>
+        <div class="code-line" data-ln="9"><span class="ln">9</span><span class="cd">    {</span></div>
+        <div class="code-line" data-ln="10"><span class="ln">10</span><span class="cd">        Optional.ofNullable(str).ifPresent(s -&gt; System.out.println(<span class="tok-str">"字符串长度为： "</span> + s.length()));<span class="tok-cmt">//ofNullable将对象放入包装类中， s用于接收传入的对象</span></span></div>
+        <div class="code-line" data-ln="11"><span class="ln">11</span><span class="cd">        <span class="tok-cmt">//如果不为空就会执行ifPresent</span></span></div>
+        <div class="code-line" data-ln="12"><span class="ln">12</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="13"><span class="ln">13</span><span class="cd">        <span class="tok-cmt">//使用get方法可以获取被包装的对象， 如果为空就返回异常</span></span></div>
+        <div class="code-line" data-ln="14"><span class="ln">14</span><span class="cd">        String s1 = Optional.ofNullable(str).get();</span></div>
+        <div class="code-line" data-ln="15"><span class="ln">15</span><span class="cd">        System.out.println(s1);</span></div>
+        <div class="code-line" data-ln="16"><span class="ln">16</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="17"><span class="ln">17</span><span class="cd">        <span class="tok-cmt">//使用orElse为null提供备选</span></span></div>
+        <div class="code-line" data-ln="18"><span class="ln">18</span><span class="cd">        String s2 = Optional.ofNullable(str).orElse(<span class="tok-str">"我是备选"</span>);</span></div>
+        <div class="code-line" data-ln="19"><span class="ln">19</span><span class="cd">        System.out.println(s2);</span></div>
+        <div class="code-line" data-ln="20"><span class="ln">20</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="21"><span class="ln">21</span><span class="cd">        <span class="tok-cmt">//使用map方法进行转换类型， 用于接收的变量类型要和转换后的一致</span></span></div>
+        <div class="code-line" data-ln="22"><span class="ln">22</span><span class="cd">        Integer i = Optional.ofNullable(str).map(s -&gt; s.length()).orElse(5);<span class="tok-cmt">//orElse里的变量类型也要与转换后的一致， 这里就不能是String了</span></span></div>
+        <div class="code-line" data-ln="23"><span class="ln">23</span><span class="cd">        System.out.println(i);</span></div>
+        <div class="code-line" data-ln="24"><span class="ln">24</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="25"><span class="ln">25</span><span class="cd">}</span></div>
       </div>
     </div>
 
+    <!-- 右栏：控制 + 阶段 + 输出 -->
     <div class="run-col">
       <div class="ctrl-bar">
         <button class="btn btn-run" id="btnRun">▶ 运行</button>
@@ -236,16 +252,25 @@
           <span class="speed-val" id="speedVal">中</span>
         </div>
       </div>
+
+      <div class="input-bar">
+        <span class="lbl">输入 str：</span>
+        <button class="chip active" data-input="null">null</button>
+        <button class="chip" data-input="hello">"hello world"</button>
+      </div>
+
       <div class="step-indicator">
-        <span id="stepCount">第 0 / 15 步</span>
+        <span id="stepCount">第 0 / 0 步</span>
         <div class="step-track"><div class="step-fill" id="stepFill"></div></div>
       </div>
 
       <div class="stages" id="stages">
         <span class="stage" data-stage="0">① 编译</span>
-        <span class="stage" data-stage="1">② 函数式接口</span>
-        <span class="stage" data-stage="2">③ lambda 赋值</span>
-        <span class="stage" data-stage="3">④ 调用 test()</span>
+        <span class="stage" data-stage="1">② ifPresent</span>
+        <span class="stage" data-stage="2">③ get</span>
+        <span class="stage" data-stage="3">④ orElse</span>
+        <span class="stage" data-stage="4">⑤ map</span>
+        <span class="stage" data-stage="5">⑥ 结束</span>
       </div>
 
       <div class="out-head"><span class="dot" id="outDot"></span> 输出</div>
@@ -254,35 +279,54 @@
 
   </div>
 
-  <div class="hint">
-    💡 匿名内部类的 <code>new Student() { public void test() {...} }</code>，因为 <code>Student</code> 是只有一个抽象方法的函数式接口，被简化成了 <code>() -&gt; { ... }</code>；<code>s</code> 本质还是「实现了 Student 的对象」，跟匿名内部类同一回事，只是写法更短。
-  </div>
-
 </div>
 
 <script>
 (function () {
   const SPEED_MS = [900, 650, 450, 300, 170];
-  const SPEED_LABELS = ["最慢", "慢", "中", "快", "最快"];
 
-  const steps = [
-    { line: null, stage: 0, out: { type: "sys",   text: "$ javac Main.java" } },
-    { line: 1,    stage: 0, out: null },
-    { line: 2,    stage: 0, out: null },
-    { line: 3,    stage: 0, out: { type: "info",  text: "编译成功 ✓（Student.class / Main.class）" } },
-    { line: null, stage: 1, out: { type: "sys",   text: "$ java Main" } },
-    { line: 8,    stage: 1, out: { type: "info",  text: "main() 开始执行" } },
-    { line: 2,    stage: 1, out: { type: "info",  text: "Student 是函数式接口：只有一个抽象方法 test()" } },
-    { line: 3,    stage: 1, out: { type: "info",  text: "所以 lambda 实现的就是这个 test()" } },
-    { line: 9,    stage: 2, out: { type: "info",  text: "() -> { ... } 等价于匿名内部类的 test() 实现" } },
-    { line: 9,    stage: 2, out: { type: "info",  text: "() 是参数列表（无参），-> 后面是方法体" } },
-    { line: 10,   stage: 2, out: null },
-    { line: 11,   stage: 2, out: { type: "info",  text: "分号收尾：整块是一个赋值表达式" } },
-    { line: 12,   stage: 3, out: { type: "info",  text: "s.test() → 调用接口方法，执行 lambda 的方法体" } },
-    { line: 10,   stage: 3, out: { type: "stdout", text: "我是匿名内部类的实现" } },
-    { line: 13,   stage: 3, out: { type: "info",  text: "main() 返回" } },
-    { line: null, stage: 3, out: { type: "sys",   text: "程序结束 ✓" } },
-  ];
+  const timelines = {
+    "null": [
+      { line: null, stage: 0,  out: { type: "sys",    text: "$ javac Main.java" } },
+      { line: 8,    stage: 0,  out: { type: "info",   text: "编译成功 ✓" } },
+      { line: null, stage: 0,  out: { type: "sys",    text: "$ java Main" } },
+      { line: 3,    stage: 1,  out: { type: "info",   text: "main() 开始执行" } },
+      { line: 5,    stage: 1,  out: { type: "info",   text: "test(null) → 进入 test，str = null" } },
+      { line: 10,   stage: 1,  out: { type: "info",   text: "Optional.ofNullable(null) → 空 Optional" } },
+      { line: 10,   stage: 1,  out: { type: "info",   text: "ifPresent：空 → 不执行 lambda，无输出" } },
+      { line: 15,   stage: 2,  out: { type: "info",   text: "get()：空 → 会抛异常" } },
+      { line: 15,   stage: 2,  out: { type: "stderr", text: "如果真运行到这会抛：java.util.NoSuchElementException: No value present" } },
+      { line: 19,   stage: 3,  out: { type: "info",   text: "orElse(\"我是备选\")：空 → 返回备选值" } },
+      { line: 20,   stage: 3,  out: { type: "stdout", text: "我是备选" } },
+      { line: 23,   stage: 4,  out: { type: "info",   text: "map(s -> s.length())：空 → map 不执行，保持空" } },
+      { line: 23,   stage: 4,  out: { type: "info",   text: "orElse(5)：空 → 兜底返回 5" } },
+      { line: 25,   stage: 4,  out: { type: "stdout", text: "5" } },
+      { line: 26,   stage: 5,  out: { type: "info",   text: "test() 结束，返回 main" } },
+      { line: null, stage: 5,  out: { type: "sys",    text: "程序结束 ✓" } },
+    ],
+    "hello": [
+      { line: null, stage: 0,  out: { type: "sys",    text: "$ javac Main.java" } },
+      { line: 8,    stage: 0,  out: { type: "info",   text: "编译成功 ✓" } },
+      { line: null, stage: 0,  out: { type: "sys",    text: "$ java Main" } },
+      { line: 3,    stage: 1,  out: { type: "info",   text: "main() 开始执行" } },
+      { line: 5,    stage: 1,  out: { type: "info",   text: "test(\"hello world\") → 进入 test，str = \"hello world\"" } },
+      { line: 10,   stage: 1,  out: { type: "info",   text: "Optional.ofNullable(\"hello world\") → 有值的 Optional" } },
+      { line: 10,   stage: 1,  out: { type: "info",   text: "ifPresent：有值 → 执行 lambda" } },
+      { line: 10,   stage: 1,  out: { type: "stdout", text: "字符串长度为： 11" } },
+      { line: 14,   stage: 2,  out: { type: "info",   text: "get()：有值 → 正常返回 \"hello world\"" } },
+      { line: 15,   stage: 2,  out: { type: "stdout", text: "hello world" } },
+      { line: 18,   stage: 3,  out: { type: "info",   text: "orElse(\"我是备选\")：有值 → 不触发，返回原值" } },
+      { line: 19,   stage: 3,  out: { type: "stdout", text: "hello world" } },
+      { line: 22,   stage: 4,  out: { type: "info",   text: "map(s -> s.length())：有值 → 算出长度 11" } },
+      { line: 22,   stage: 4,  out: { type: "info",   text: "orElse(5)：有值 → 不触发，保留 11" } },
+      { line: 23,   stage: 4,  out: { type: "stdout", text: "11" } },
+      { line: 24,   stage: 5,  out: { type: "info",   text: "test() 结束，返回 main" } },
+      { line: null, stage: 5,  out: { type: "sys",    text: "程序结束 ✓" } },
+    ],
+  };
+
+  let steps = timelines["null"];
+  let currentInput = "null";
 
   const speedInput = document.getElementById("speed");
   const speedVal = document.getElementById("speedVal");
@@ -299,6 +343,9 @@
   const stageEls = Array.from(document.querySelectorAll(".stage"));
   const stepCount = document.getElementById("stepCount");
   const stepFill = document.getElementById("stepFill");
+  const chips = Array.from(document.querySelectorAll(".chip"));
+
+  const SPEED_LABELS = ["最慢", "慢", "中", "快", "最快"];
 
   let idx = 0, timer = null, running = false;
 
@@ -376,7 +423,7 @@
     if (idx >= steps.length) { resetAll(); }
     running = true;
     outDot.classList.add("running");
-    btnRun.innerHTML = "⏸ 运行中…"; btnRun.disabled = true;
+    btnRun.innerHTML = "⏸ 暂停"; btnRun.disabled = false;
     timer = setTimeout(function () {
       if (idx >= steps.length) { finish(); return; }
       applyStep(idx + 1);
@@ -390,18 +437,41 @@
     btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
   }
 
+  function switchInput(key) {
+    if (key === currentInput) return;
+    stop();
+    currentInput = key;
+    steps = timelines[key];
+    chips.forEach(function (c) { c.classList.toggle("active", c.dataset.input === key); });
+    // 同步代码区第 5 行 test(...) 显示
+    const line5 = codeLines.find(function (l) { return l.dataset.ln === "5"; });
+    if (line5) {
+      if (key === "null") {
+        line5.querySelector(".cd").innerHTML = '        test(<span class="tok-kw">null</span>);';
+      } else {
+        line5.querySelector(".cd").innerHTML = '        test(<span class="tok-str">"hello world"</span>);';
+      }
+    }
+    applyStep(0);
+  }
+
   btnRun.addEventListener("click", function () {
     if (running) { stop(); btnRun.innerHTML = idx >= steps.length ? "↻ 重新运行" : "▶ 继续"; btnRun.disabled = false; return; }
+    if (idx > 0 && idx < steps.length) { btnRun.innerHTML = "▶ 继续"; }
     run();
   });
   btnNext.addEventListener("click", stepForward);
   btnPrev.addEventListener("click", stepBack);
   btnReset.addEventListener("click", resetAll);
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () { switchInput(c.dataset.input); });
+  });
   speedInput.addEventListener("input", function () {
     updateSpeedLabel();
     if (running) {
       stop();
       running = true; outDot.classList.add("running");
+      btnRun.innerHTML = "⏸ 暂停";
       timer = setTimeout(function () {
         if (idx >= steps.length) { finish(); return; }
         applyStep(idx + 1);
@@ -412,18 +482,21 @@
   foldBtn.addEventListener("click", function () {
     const collapsed = codeBody.classList.toggle("collapsed");
     foldBtn.textContent = collapsed ? "展开" : "折叠";
-    reportHeight();
   });
 
   copyBtn.addEventListener("click", function () {
-    const lines = codeLines.map(function (l) { return l.querySelector(".cd").textContent; });
+    const lines = codeLines.map(function (l) {
+      return l.querySelector(".cd").textContent;
+    });
     const codeText = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(codeText).then(function () {
         copyBtn.textContent = "已复制 ✓";
         setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
       }).catch(function () { fallbackCopy(codeText); });
-    } else { fallbackCopy(codeText); }
+    } else {
+      fallbackCopy(codeText);
+    }
   });
 
   function fallbackCopy(text) {
@@ -444,10 +517,17 @@
     else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); btnRun.click(); }
   });
 
+  updateSpeedLabel();
+  switchInput("null");
+  resetAll();
+
+  // ---- 自动适配：向父页面（iframe 宿主）上报自身高度 ----
   function reportHeight() {
     const h = Math.ceil(document.documentElement.scrollHeight);
     if (window.parent && window.parent !== window) {
-      try { window.parent.postMessage({ __cardHeight: h }, "*"); } catch (e) {}
+      try {
+        window.parent.postMessage({ __cardHeight: h }, "*");
+      } catch (e) {}
     }
   }
   reportHeight();
@@ -458,9 +538,6 @@
     ro.observe(document.documentElement);
   }
   window.addEventListener("resize", reportHeight);
-
-  updateSpeedLabel();
-  resetAll();
 })();
 </script>
 </body>

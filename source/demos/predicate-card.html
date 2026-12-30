@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Predicate · 代码运行卡片</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-code: #0d1117;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --purple: #a371f7;
+    --pink: #f778ba;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+  }
+  .wrap { width: 100%; max-width: 960px; }
+
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .intro h1 .grad {
+    background: linear-gradient(90deg, #58a6ff, #a371f7, #f778ba);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .intro p { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 12px;
+    display: flex;
+  }
+
+  /* ============ 左栏：代码 ============ */
+  .code-col {
+    flex: 1 1 60%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .code-head .lang { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+  .code-head .fold {
+    font-size: 12px; color: var(--text-dim); cursor: pointer;
+    background: none; border: none; font-family: inherit; padding: 2px 6px; border-radius: 4px;
+  }
+  .code-head .fold:hover { color: var(--accent); }
+  .code-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    background: var(--bg-code); padding: 12px 0; overflow-x: auto;
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 300px;
+  }
+  .code-body.collapsed { max-height: 160px; min-height: 160px; }
+  .code-line { display: flex; padding: 0 16px; min-height: 21px; }
+  .code-line .ln {
+    width: 30px; flex: 0 0 30px; text-align: right;
+    padding-right: 12px; color: #484f58; user-select: none;
+  }
+  .code-line .cd { white-space: pre; color: #c9d1d9; }
+  .code-line.active { background: rgba(88,166,255,.10); }
+  .code-line.active .ln { color: var(--accent); }
+
+  .tok-kw { color: #ff7b72; }
+  .tok-type { color: #ffa657; }
+  .tok-str { color: #a5d6ff; }
+  .tok-cmt { color: #8b949e; font-style: italic; }
+  .tok-num { color: #79c0ff; }
+  .tok-punc { color: #8b949e; }
+
+  /* ============ 右栏：控制 + 阶段 + 输出 ============ */
+  .run-col {
+    flex: 1 1 40%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elev);
+  }
+  .ctrl-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; flex: 0 0 auto;
+  }
+  .btn {
+    border: none; cursor: pointer; font-size: 13px; font-weight:600;
+    font-family: inherit; padding: 7px 14px; border-radius: 7px;
+    transition: filter .15s, transform .05s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-run { background: linear-gradient(90deg, #58a6ff, #a371f7); color: #fff; }
+  .btn-run:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #8b949e; }
+  .speed-box { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .speed-box label { font-size: 11px; color: var(--text-dim); }
+  input[type=range] {
+    -webkit-appearance: none; width: 70px; height: 4px;
+    border-radius: 2px; background: #30363d; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px;
+    border-radius: 50%; background: #a371f7; cursor: pointer;
+  }
+  .speed-val { font-size: 11px; color: var(--text-dim); min-width: 22px; }
+
+  .step-indicator {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .step-indicator span { font-size: 11px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; }
+  .step-track { flex: 1; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; }
+  .step-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #58a6ff, #a371f7); border-radius: 2px; transition: width .2s; }
+
+  .stages { display: flex; gap: 5px; padding: 9px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex: 0 0 auto; }
+  .stage {
+    font-size: 11px; padding: 3px 9px; border-radius: 12px;
+    color: var(--text-dim); background: #21262d; border: 1px solid var(--border); white-space: nowrap;
+    transition: all .25s;
+  }
+  .stage.current { color: #fff; background: rgba(88,166,255,.15); border-color: #58a6ff; }
+  .stage.done { color: var(--green); border-color: rgba(63,185,80,.4); }
+
+  .out-head {
+    padding: 9px 14px; font-size: 12px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  }
+  .out-head .dot { width: 8px; height: 8px; border-radius: 50%; background: #30363d; transition: all .2s; }
+  .out-head .dot.running { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .out-body {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+    padding: 2px 14px 14px; background: var(--bg);
+    flex: 1 1 auto; overflow-y: auto;
+    min-height: 200px;
+    scroll-behavior: smooth;
+  }
+  .out-line { white-space: pre-wrap; word-break: break-all; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+  .out-line.show { opacity: 1; transform: none; }
+  .out-line.stdout { color: #c9d1d9; }
+  .out-line.sys { color: var(--text-dim); }
+  .out-line.info { color: var(--accent); }
+  .out-line.stderr { color: var(--red); }
+  .cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--green); vertical-align: middle;
+    animation: blink 1s steps(1) infinite;
+  }
+  .cursor.off { opacity: 0; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 窄屏：两栏变上下堆叠 */
+  @media (max-width: 720px) {
+    .card { flex-direction: column; }
+    .code-col { border-right: none; border-bottom: 1px solid var(--border); }
+    .code-body { min-height: 0; max-height: 320px; }
+    .out-body { min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="intro">
+    <h1><span class="grad">Predicate</span> · test / and / or / isEqual / negate / not · 运行演示</h1>
+    <p>点「运行」，看 <code>nameInvalid</code> 里 <code>test</code> 判断名字，再看 <code>and</code>（都满足）、<code>or</code>（任一）、<code>isEqual</code>（相等）、<code>negate</code>（取反）、<code>not</code> 的用法。</p>
+  </div>
+
+  <div class="card">
+
+    <!-- 左栏：代码 -->
+    <div class="code-col">
+      <div class="code-head">
+        <span class="lang">Java</span>
+        <button class="fold" id="copyBtn">复制</button>
+        <button class="fold" id="foldBtn">折叠</button>
+      </div>
+      <div class="code-body" id="codeBody">
+        <div class="code-line" data-ln="1"><span class="ln">1</span><span class="cd"><span class="tok-cmt">//Student类</span></span></div>
+        <div class="code-line" data-ln="2"><span class="ln">2</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Student</span> {</span></div>
+        <div class="code-line" data-ln="3"><span class="ln">3</span><span class="cd">    <span class="tok-kw">private</span> <span class="tok-type">String</span> name;</span></div>
+        <div class="code-line" data-ln="4"><span class="ln">4</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="5"><span class="ln">5</span><span class="cd">    <span class="tok-kw">public</span>  Student(<span class="tok-type">String</span> name)</span></div>
+        <div class="code-line" data-ln="6"><span class="ln">6</span><span class="cd">    {</span></div>
+        <div class="code-line" data-ln="7"><span class="ln">7</span><span class="cd">        <span class="tok-kw">this</span>.name = name;</span></div>
+        <div class="code-line" data-ln="8"><span class="ln">8</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="9"><span class="ln">9</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">void</span> nameInvalid(Predicate&lt;String&gt; p)</span></div>
+        <div class="code-line" data-ln="10"><span class="ln">10</span><span class="cd">    {</span></div>
+        <div class="code-line" data-ln="11"><span class="ln">11</span><span class="cd">        <span class="tok-kw">boolean</span> t = p.test(name);<span class="tok-cmt">//test就是Predicate的内部方法</span></span></div>
+        <div class="code-line" data-ln="12"><span class="ln">12</span><span class="cd">        System.out.println(t ? <span class="tok-str">"名字合法"</span> : <span class="tok-str">"名字不合法"</span>);</span></div>
+        <div class="code-line" data-ln="13"><span class="ln">13</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="14"><span class="ln">14</span><span class="cd">}</span></div>
+        <div class="code-line" data-ln="15"><span class="ln">15</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="16"><span class="ln">16</span><span class="cd"><span class="tok-cmt">//Main</span></span></div>
+        <div class="code-line" data-ln="17"><span class="ln">17</span><span class="cd"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Main</span></span></div>
+        <div class="code-line" data-ln="18"><span class="ln">18</span><span class="cd">{</span></div>
+        <div class="code-line" data-ln="19"><span class="ln">19</span><span class="cd">    <span class="tok-kw">public</span> <span class="tok-kw">static</span> <span class="tok-kw">void</span> main(String[] args)</span></div>
+        <div class="code-line" data-ln="20"><span class="ln">20</span><span class="cd">    {</span></div>
+        <div class="code-line" data-ln="21"><span class="ln">21</span><span class="cd">        Student s = <span class="tok-kw">new</span> Student(<span class="tok-str">"大明"</span>);</span></div>
+        <div class="code-line" data-ln="22"><span class="ln">22</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="23"><span class="ln">23</span><span class="cd">    Predicate&lt;String&gt; p1 = name -&gt; name.length() &gt;= 2; <span class="tok-cmt">//后面写自定义规则</span></span></div>
+        <div class="code-line" data-ln="24"><span class="ln">24</span><span class="cd">    s.nameInvalid(name -&gt; name.length() &gt;= 2);<span class="tok-cmt">//自定义规则也可以写成这样， 这样就不能把规则存下来了</span></span></div>
+        <div class="code-line" data-ln="25"><span class="ln">25</span><span class="cd">    Predicate&lt;String&gt; p2 = name -&gt; name.contains(<span class="tok-str">"小"</span>);</span></div>
+        <div class="code-line" data-ln="26"><span class="ln">26</span><span class="cd">    s.nameInvalid(p1);</span></div>
+        <div class="code-line" data-ln="27"><span class="ln">27</span><span class="cd">    <span class="tok-cmt">//除此之外， Predicate内部还有and， or， negate， isEqual，not</span></span></div>
+        <div class="code-line" data-ln="28"><span class="ln">28</span><span class="cd">    <span class="tok-cmt">//and就是C里的&amp;&amp;， 表示两个条件都必须满足才为真</span></span></div>
+        <div class="code-line" data-ln="29"><span class="ln">29</span><span class="cd">    Predicate&lt;String&gt; a = p1.and(p2);</span></div>
+        <div class="code-line" data-ln="30"><span class="ln">30</span><span class="cd">    s.nameInvalid(a);</span></div>
+        <div class="code-line" data-ln="31"><span class="ln">31</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="32"><span class="ln">32</span><span class="cd">    <span class="tok-cmt">//or就是C里的||， 表示两个条件满足任意一个即为真</span></span></div>
+        <div class="code-line" data-ln="33"><span class="ln">33</span><span class="cd">    Predicate&lt;String&gt; o = p1.or(p2);</span></div>
+        <div class="code-line" data-ln="34"><span class="ln">34</span><span class="cd">    s.nameInvalid(o);</span></div>
+        <div class="code-line" data-ln="35"><span class="ln">35</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="36"><span class="ln">36</span><span class="cd">    <span class="tok-cmt">//isEqual就是判断变量与括号里的内容是否相等</span></span></div>
+        <div class="code-line" data-ln="37"><span class="ln">37</span><span class="cd">    Predicate&lt;String&gt; i = Predicate.isEqual(<span class="tok-str">"小明"</span>);</span></div>
+        <div class="code-line" data-ln="38"><span class="ln">38</span><span class="cd">    s.nameInvalid(i);</span></div>
+        <div class="code-line" data-ln="39"><span class="ln">39</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="40"><span class="ln">40</span><span class="cd">    <span class="tok-cmt">//negate就是把判断结果进行取反， 但是使用的时候需要注意，你必须要明确告诉他数据的类型，否则是无法判断的</span></span></div>
+        <div class="code-line" data-ln="41"><span class="ln">41</span><span class="cd">    Predicate&lt;String&gt; n = Predicate.&lt;String&gt;isEqual(<span class="tok-str">"小明"</span>).negate();</span></div>
+        <div class="code-line" data-ln="42"><span class="ln">42</span><span class="cd">    s.nameInvalid(n);</span></div>
+        <div class="code-line" data-ln="43"><span class="ln">43</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="44"><span class="ln">44</span><span class="cd">    <span class="tok-cmt">//Java 11过后可以用not， 区别就是在方法使用的位置</span></span></div>
+        <div class="code-line" data-ln="45"><span class="ln">45</span><span class="cd">    Predicate&lt;String&gt; p = Predicate.&lt;String&gt;not(Predicate.isEqual(<span class="tok-str">"小明"</span>));</span></div>
+        <div class="code-line" data-ln="46"><span class="ln">46</span><span class="cd"></span></div>
+        <div class="code-line" data-ln="47"><span class="ln">47</span><span class="cd">    }</span></div>
+        <div class="code-line" data-ln="48"><span class="ln">48</span><span class="cd">}</span></div>
+      </div>
+    </div>
+
+    <!-- 右栏：控制 + 阶段 + 输出 -->
+    <div class="run-col">
+      <div class="ctrl-bar">
+        <button class="btn btn-run" id="btnRun">▶ 运行</button>
+        <button class="btn btn-ghost" id="btnPrev">◀ 上一步</button>
+        <button class="btn btn-ghost" id="btnNext">下一步 ▶</button>
+        <button class="btn btn-ghost" id="btnReset">↺ 重置</button>
+        <div class="speed-box">
+          <label>速度</label>
+          <input type="range" id="speed" min="1" max="5" value="3">
+          <span class="speed-val" id="speedVal">中</span>
+        </div>
+      </div>
+      <div class="step-indicator">
+        <span id="stepCount">第 0 / 0 步</span>
+        <div class="step-track"><div class="step-fill" id="stepFill"></div></div>
+      </div>
+
+      <div class="stages" id="stages">
+        <span class="stage" data-stage="0">① 编译</span>
+        <span class="stage" data-stage="1">② test 判断</span>
+        <span class="stage" data-stage="2">③ and</span>
+        <span class="stage" data-stage="3">④ or</span>
+        <span class="stage" data-stage="4">⑤ isEqual</span>
+        <span class="stage" data-stage="5">⑥ negate</span>
+        <span class="stage" data-stage="6">⑦ not</span>
+        <span class="stage" data-stage="7">⑧ 结束</span>
+      </div>
+
+      <div class="out-head"><span class="dot" id="outDot"></span> 输出</div>
+      <div class="out-body" id="outBody"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const SPEED_MS = [900, 650, 450, 300, 170];
+
+  const steps = [
+    { line: null, stage: 0,  out: { type: "sys",    text: "$ javac Student.java Main.java" } },
+    { line: 9,    stage: 0,  out: { type: "info",   text: "编译成功 ✓" } },
+    { line: null, stage: 0,  out: { type: "sys",    text: "$ java Main" } },
+    { line: 19,   stage: 1,  out: { type: "info",   text: "main() 开始执行" } },
+    { line: 21,   stage: 1,  out: { type: "info",   text: "new Student(\"大明\") → name = \"大明\"" } },
+    { line: 23,   stage: 1,  out: { type: "info",   text: "p1 = name -> name.length() >= 2（存下规则）" } },
+    { line: 24,   stage: 1,  out: { type: "info",   text: "s.nameInvalid(name -> name.length() >= 2)：临时传 lambda" } },
+    { line: 9,    stage: 1,  out: { type: "info",   text: "进入 nameInvalid，p 持有该 lambda" } },
+    { line: 11,   stage: 1,  out: { type: "info",   text: "p.test(name) → \"大明\".length()=2 >= 2 → true" } },
+    { line: 12,   stage: 1,  out: { type: "stdout", text: "名字合法" } },
+    { line: 25,   stage: 1,  out: { type: "info",   text: "p2 = name -> name.contains(\"小\")" } },
+    { line: 26,   stage: 1,  out: { type: "info",   text: "s.nameInvalid(p1)：再测一次 p1" } },
+    { line: 11,   stage: 1,  out: { type: "info",   text: "p.test(\"大明\") → length=2 >= 2 → true" } },
+    { line: 12,   stage: 1,  out: { type: "stdout", text: "名字合法" } },
+    { line: 29,   stage: 2,  out: { type: "info",   text: "a = p1.and(p2)：长度>=2 且 含\"小\"" } },
+    { line: 30,   stage: 2,  out: { type: "info",   text: "s.nameInvalid(a) → \"大明\"：长度2✓ 但 不含\"小\"✗" } },
+    { line: 11,   stage: 2,  out: { type: "info",   text: "and 两个都要满足 → 不含\"小\" → false" } },
+    { line: 12,   stage: 2,  out: { type: "stdout", text: "名字不合法" } },
+    { line: 33,   stage: 3,  out: { type: "info",   text: "o = p1.or(p2)：长度>=2 或 含\"小\"" } },
+    { line: 34,   stage: 3,  out: { type: "info",   text: "s.nameInvalid(o) → \"大明\"：长度2✓ 满足其一" } },
+    { line: 11,   stage: 3,  out: { type: "info",   text: "or 满足任意一个 → 长度>=2 满足 → true" } },
+    { line: 12,   stage: 3,  out: { type: "stdout", text: "名字合法" } },
+    { line: 37,   stage: 4,  out: { type: "info",   text: "i = Predicate.isEqual(\"小明\")：判断是否等于\"小明\"" } },
+    { line: 38,   stage: 4,  out: { type: "info",   text: "s.nameInvalid(i) → \"大明\" ≠ \"小明\"" } },
+    { line: 11,   stage: 4,  out: { type: "info",   text: "isEqual 相等判断 → 不相等 → false" } },
+    { line: 12,   stage: 4,  out: { type: "stdout", text: "名字不合法" } },
+    { line: 41,   stage: 5,  out: { type: "info",   text: "n = Predicate.<String>isEqual(\"小明\").negate()：取反" } },
+    { line: 42,   stage: 5,  out: { type: "info",   text: "s.nameInvalid(n) → 是否\"不是小明\"" } },
+    { line: 11,   stage: 5,  out: { type: "info",   text: "\"大明\"≠\"小明\" → 原始 false → negate 取反 → true" } },
+    { line: 12,   stage: 5,  out: { type: "stdout", text: "名字合法" } },
+    { line: 45,   stage: 6,  out: { type: "info",   text: "p = Predicate.<String>not(isEqual(\"小明\"))：等价 negate" } },
+    { line: 45,   stage: 6,  out: { type: "info",   text: "（此处只定义 p，未调用 nameInvalid）" } },
+    { line: 47,   stage: 7,  out: { type: "info",   text: "main() 结束" } },
+    { line: null, stage: 7,  out: { type: "sys",    text: "程序结束 ✓" } },
+  ];
+
+  const speedInput = document.getElementById("speed");
+  const speedVal = document.getElementById("speedVal");
+  const btnRun = document.getElementById("btnRun");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnReset = document.getElementById("btnReset");
+  const foldBtn = document.getElementById("foldBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const codeBody = document.getElementById("codeBody");
+  const outBody = document.getElementById("outBody");
+  const outDot = document.getElementById("outDot");
+  const codeLines = Array.from(document.querySelectorAll(".code-line"));
+  const stageEls = Array.from(document.querySelectorAll(".stage"));
+  const stepCount = document.getElementById("stepCount");
+  const stepFill = document.getElementById("stepFill");
+
+  const SPEED_LABELS = ["最慢", "慢", "中", "快", "最快"];
+
+  let idx = 0, timer = null, running = false;
+
+  function speedMs() { return SPEED_MS[parseInt(speedInput.value, 10) - 1]; }
+  function updateSpeedLabel() { speedVal.textContent = SPEED_LABELS[parseInt(speedInput.value, 10) - 1]; }
+
+  function highlightLine(ln) {
+    codeLines.forEach(function (l) { l.classList.remove("active"); });
+    if (ln == null) return;
+    const target = codeLines.find(function (l) { return l.dataset.ln === String(ln); });
+    if (target) { target.classList.add("active"); target.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+
+  function setStage(activeIdx) {
+    stageEls.forEach(function (el) {
+      const s = parseInt(el.dataset.stage, 10);
+      el.classList.remove("current", "done");
+      if (s < activeIdx) el.classList.add("done");
+      else if (s === activeIdx) el.classList.add("current");
+    });
+  }
+
+  function applyStep(n) {
+    if (n < 0) n = 0;
+    if (n > steps.length) n = steps.length;
+    idx = n;
+
+    outBody.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const s = steps[i];
+      if (s.out) {
+        const div = document.createElement("div");
+        div.className = "out-line " + s.out.type + " show";
+        div.textContent = s.out.text;
+        outBody.appendChild(div);
+      }
+    }
+    const curDiv = document.createElement("div");
+    curDiv.className = "out-line sys";
+    curDiv.innerHTML = '<span class="cursor' + (n >= steps.length ? ' off' : '') + '" id="cursorEl"></span>';
+    outBody.appendChild(curDiv);
+    outBody.scrollTop = outBody.scrollHeight;
+
+    let hl = null;
+    for (let i = n - 1; i >= 0; i--) {
+      if (steps[i].line != null) { hl = steps[i].line; break; }
+    }
+    highlightLine(hl);
+
+    let st = -1;
+    for (let i = n - 1; i >= 0; i--) { st = steps[i].stage; break; }
+    if (n >= steps.length) st = stageEls.length;
+    setStage(st);
+
+    if (n <= 0) {
+      btnRun.innerHTML = "▶ 运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    } else if (n >= steps.length) {
+      btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+      outDot.classList.remove("running");
+    }
+
+    stepCount.textContent = "第 " + n + " / " + steps.length + " 步";
+    stepFill.style.width = (n / steps.length * 100) + "%";
+  }
+
+  function resetAll() { stop(); applyStep(0); }
+  function stop() { if (timer) { clearTimeout(timer); timer = null; } running = false; outDot.classList.remove("running"); }
+
+  function stepForward() { stop(); if (idx >= steps.length) return; applyStep(idx + 1); }
+  function stepBack() { stop(); if (idx <= 0) return; applyStep(idx - 1); }
+
+  function run() {
+    if (running) return;
+    if (idx >= steps.length) { resetAll(); }
+    running = true;
+    outDot.classList.add("running");
+    btnRun.innerHTML = "⏸ 暂停"; btnRun.disabled = false;
+    timer = setTimeout(function () {
+      if (idx >= steps.length) { finish(); return; }
+      applyStep(idx + 1);
+      timer = setTimeout(arguments.callee, speedMs());
+    }, speedMs());
+  }
+
+  function finish() {
+    stop();
+    applyStep(steps.length);
+    btnRun.innerHTML = "↻ 重新运行"; btnRun.disabled = false;
+  }
+
+  btnRun.addEventListener("click", function () {
+    if (running) { stop(); btnRun.innerHTML = idx >= steps.length ? "↻ 重新运行" : "▶ 继续"; btnRun.disabled = false; return; }
+    run();
+  });
+  btnNext.addEventListener("click", stepForward);
+  btnPrev.addEventListener("click", stepBack);
+  btnReset.addEventListener("click", resetAll);
+  speedInput.addEventListener("input", function () {
+    updateSpeedLabel();
+    if (running) {
+      stop();
+      running = true; outDot.classList.add("running");
+      timer = setTimeout(function () {
+        if (idx >= steps.length) { finish(); return; }
+        applyStep(idx + 1);
+        timer = setTimeout(arguments.callee, speedMs());
+      }, speedMs());
+    }
+  });
+  foldBtn.addEventListener("click", function () {
+    const collapsed = codeBody.classList.toggle("collapsed");
+    foldBtn.textContent = collapsed ? "展开" : "折叠";
+  });
+
+  copyBtn.addEventListener("click", function () {
+    const lines = codeLines.map(function (l) {
+      return l.querySelector(".cd").textContent;
+    });
+    const codeText = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codeText).then(function () {
+        copyBtn.textContent = "已复制 ✓";
+        setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+      }).catch(function () { fallbackCopy(codeText); });
+    } else {
+      fallbackCopy(codeText);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); copyBtn.textContent = "已复制 ✓"; }
+    catch (e) { copyBtn.textContent = "复制失败"; }
+    document.body.removeChild(ta);
+    setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); stepForward(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+    else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); btnRun.click(); }
+  });
+
+  updateSpeedLabel();
+  resetAll();
+
+  // ---- 自动适配：向父页面（iframe 宿主）上报自身高度 ----
+  function reportHeight() {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ __cardHeight: h }, "*");
+      } catch (e) {}
+    }
+  }
+  reportHeight();
+  window.addEventListener("load", reportHeight);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(reportHeight);
+    ro.observe(document.body);
+    ro.observe(document.documentElement);
+  }
+  window.addEventListener("resize", reportHeight);
+})();
+</script>
+</body>
+</html>

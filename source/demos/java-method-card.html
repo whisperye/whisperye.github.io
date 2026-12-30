@@ -383,7 +383,7 @@
     if (idx >= steps.length) resetAll();
     running = true;
     outDot.classList.add("running");
-    btnRun.innerHTML = "⏸ 运行中…"; btnRun.disabled = true;
+    btnRun.innerHTML = "⏸ 暂停"; btnRun.disabled = false;
     timer = setTimeout(function () {
       if (idx >= steps.length) { finish(); return; }
       applyStep(idx + 1);
